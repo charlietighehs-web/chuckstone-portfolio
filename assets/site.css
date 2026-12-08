@@ -391,12 +391,12 @@
   /* ═══════════ Canvas: the weave of a bare patch of LVE, under every light page ═══════════ */
   /* a light-and-dark tile at 7%; the wall sits two levels brighter so the textured page averages the old plain wall */
   body:not(.dark-page) { --wall: #f6f5f1; }
-  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, var(--wall); }
-  .bar { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
+  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612081638) 0 0 / 480px 480px repeat, var(--wall); }
+  .bar { background: url(ui/canvas-texture.webp?v=202612081638) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
   body.dark-page .bar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
-  .principles { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, var(--paper); }
-  .proto figure { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, #fff; }
-  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, var(--surface); }
+  .principles { background: url(ui/canvas-texture.webp?v=202612081638) 0 0 / 480px 480px repeat, var(--paper); }
+  .proto figure { background: url(ui/canvas-texture.webp?v=202612081638) 0 0 / 480px 480px repeat, #fff; }
+  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612081638) 0 0 / 480px 480px repeat, var(--surface); }
   body:not(.dark-page) a.wordmark:hover { background: var(--ink); }
 
   /* ═══════════ Menu as one scene: head, links and canvas weave turn together with the cursor ═══════════ */
@@ -412,6 +412,9 @@
   .scene-live .menu-links a, .scene-live .menu-more { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; will-change: transform; }
   .scene-live .menu-more { flex-wrap: nowrap; }
   @media (max-width: 640px) { .scene-live .menu-more { gap: 8px 14px; font-size: 11px; letter-spacing: 0.1em; } }
+
+  /* the cursor everywhere: a plain orange square, centred on the pointer, the same over links and handles */
+  *, *::before, *::after { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Crect width='12' height='12' fill='%23ff5a1f'/%3E%3C/svg%3E") 6 6, auto !important; }
 
   /* mixed sizes on one line share a baseline instead of being centred on each other */
   .stage-ui, .contact-list dd, .contact-list > div { align-items: baseline; }
