@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paintings · Chuck Stone</title>
+<meta name="description" content="Charles Harmon Stone (Chuck Stone): Paintings.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="">
+
+<header class="bar" id="bar">
+  <div class="wrap">
+    <a class="mark" href="index.html">Chuck Stone</a>
+    <nav class="nav" aria-label="Main menu">
+      <a href="about.html">About</a>
+      <a href="vagueism.html">Vagueism</a>
+      <a href="paintings.html" aria-current="page">Paintings</a>
+      <a href="design.html">Design</a>
+      <a href="motion.html">3D &amp; Motion</a>
+      <a href="film.html">Film</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://chuckstone.bigcartel.com/" target="_blank" rel="noopener">Shop ↗</a>
+      <a class="btn" href="Charles_Harmon_Stone_Resume.html">Resume</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-title">
+    <div class="wrap">
+      <div class="stage" id="stage">
+        <h1 class="name" id="name"><span class="last">Paintings<img src="assets/ui/swatch-yellow.webp" alt=""></span></h1>
+        <canvas id="mountain" aria-hidden="true"></canvas>
+      </div>
+      <div class="stage-ui" id="stage-ui">
+        <span class="eyebrow">Design Mountain</span>
+        <span class="stage-hint" id="stage-hint">Grab a letter and throw it.</span>
+        <button type="button" class="btn small" id="knock">Knock it down</button>
+        <button type="button" class="btn small" id="rebuild" hidden>Rebuild</button>
+      </div>
+      <p class="page-intro">Each painting asks a question with more than one answer. The vaguest parts are reduced to movement and color. The representational parts (an eye, a mouth, the Mona Lisa) are chosen on purpose, set against the vague ones, and often covered. Every piece hangs at its true size relative to the others.</p>
+    </div>
+  </section>
+
+  <section class="section page-body" id="paintings">
+    <div class="wrap">
+
+      <div class="wall">
+        <figure class="piece" style="--w:21">
+          <button type="button" data-lb="image" data-group="paintings" data-src="assets/art/mona-lisa-full.webp" data-caption="<b>“Mona Lisa”</b> · Oil on canvas with painter’s tape · 30 × 21 in.">
+            <img class="hung" src="assets/art/mona-lisa.webp" width="984" height="1400" loading="lazy" alt="Mona Lisa covered in blue painter's tape, with only her eyes showing and a bar of red paint below">
+          </button>
+          <figcaption class="label"><b>“Mona Lisa”</b>Oil on canvas with painter’s tape<br>30 × 21 in.</figcaption>
+        </figure>
+
+        <figure class="piece" style="--w:18">
+          <button type="button" data-lb="image" data-group="paintings" data-src="assets/art/self-portrait-full.webp" data-caption="<b>Self Portrait</b>, 2026 · Oil on paper · 24 × 18 in.">
+            <img class="hung" src="assets/art/self-portrait.webp" width="1056" height="1400" loading="lazy" alt="Self Portrait: a face in heavy black line, with realistically painted eyes, ears, nose and lips set into it">
+          </button>
+          <figcaption class="label"><b>Self Portrait</b>2026 · Oil on paper<br>24 × 18 in.</figcaption>
+        </figure>
+
+        <figure class="piece" style="--w:16">
+          <button type="button" data-lb="image" data-group="paintings" data-src="assets/art/where-is-basquiat-full.webp" data-caption="<b>“Where is Jean-Michel Basquiat.”</b> · Oil on canvas, acrylic on glass panel · 20 × 16 in.">
+            <img class="hung" src="assets/art/where-is-basquiat.webp" width="1160" height="1400" loading="lazy" alt="A painted portrait of Basquiat behind a glass panel drawn over in white with a skull, crowns and the words Famous American Artists">
+          </button>
+          <figcaption class="label"><b>“Where is Jean-Michel Basquiat.”</b>Oil on canvas, acrylic on glass panel<br>20 × 16 in.</figcaption>
+        </figure>
+
+        <figure class="piece" style="--w:7.5">
+          <button type="button" data-lb="image" data-group="paintings" data-src="assets/art/alvin-ailey-full.webp" data-caption="<b>Alvin Ailey</b>, 2026 · Oil on canvas · 11 × 7.5 in.">
+            <img class="hung" src="assets/art/alvin-ailey.webp" width="959" height="1400" loading="lazy" alt="Two dancers in a few black strokes on a pale canvas, with a bar of blue paint at the bottom">
+          </button>
+          <figcaption class="label"><b>Alvin Ailey</b>2026 · Oil on canvas<br>11 × 7.5 in.</figcaption>
+        </figure>
+
+        <figure class="piece" style="--w:10">
+          <button type="button" data-lb="image" data-group="paintings" data-src="assets/art/lve-full.webp" data-caption="<b>LVE</b>, 2026 · Oil on canvas · 8 × 10 in.">
+            <img class="hung" src="assets/art/lve.webp" width="1400" height="1152" loading="lazy" alt="A face drawn in one thick black stroke, with a pink smear and a candy wrapper in the corner">
+          </button>
+          <figcaption class="label"><b>LVE</b>2026 · Oil on canvas<br>8 × 10 in.</figcaption>
+        </figure>
+
+        <figure class="piece" style="--w:48">
+          <button type="button" data-lb="image" data-group="paintings" data-src="assets/art/shadow-of-divine-perfection-full.webp" data-caption="<b>Shadow of Divine Perfection</b> · about 36 × 48 in.">
+            <img class="hung" src="assets/art/shadow-of-divine-perfection.webp" width="1400" height="1053" loading="lazy" alt="A winged figure in black outline holding a gold-leafed column, on a field of blue and black dots with a yellow smear">
+          </button>
+          <figcaption class="label"><b>Shadow of Divine Perfection</b>About 36 × 48 in.</figcaption>
+        </figure>
+
+        <figure class="piece" id="slaves-1" style="--w:20">
+          <button type="button" data-lb="image" data-group="paintings" data-src="assets/art/slaves-full.webp" data-caption="<b>“Slaves 1”</b> · Oil on canvas · 16 × 20 in. · The first work of Vagueism">
+            <img class="hung" src="assets/art/slaves.webp" width="1400" height="1166" loading="lazy" alt="Three bent black figures above twelve diagonal strokes, three red bands in the corner, in a gilt frame">
+          </button>
+          <figcaption class="label"><b>“Slaves 1”</b>Oil on canvas · 16 × 20 in.<br>The first work of Vagueism</figcaption>
+        </figure>
+
+        <figure class="piece" style="--w:28">
+          <button type="button" data-lb="image" data-group="paintings" data-src="assets/art/beach-full.webp" data-caption="<b>Beach</b> · 41 × 28 in.">
+            <img class="hung" src="assets/art/beach.webp" width="726" height="1400" loading="lazy" alt="A standing figure seen from behind with curly hair, against a dark blue sky and pink polka-dot sand">
+          </button>
+          <figcaption class="label"><b>Beach</b>41 × 28 in.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <nav class="next-page wrap" aria-label="Next page">
+    <a href="design.html"><span class="eyebrow">Next</span><span>Design →</span></a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Chuck Stone Design · <span id="yr">2026</span></span>
+    <span><a href="index.html">Menu</a> · <a href="contact.html">Contact</a> · <a href="https://chuckstone.bigcartel.com/" target="_blank" rel="noopener">Shop</a> · <a href="https://www.instagram.com/chuckstoneofficial/" target="_blank" rel="noopener">Instagram</a> · <a href="http://www.linkedin.com/in/charlie-harmon-stone-314bb3325" target="_blank" rel="noopener">LinkedIn</a> · <a href="Charles_Harmon_Stone_Resume.html">Resume</a></span>
+  </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Viewer">
+  <div class="lb-inner">
+    <div class="lb-stage" id="lb-stage"></div>
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+  <button class="lb-x" id="lb-x" type="button">Close ✕</button>
+  <button class="lb-prev" id="lb-prev" type="button" aria-label="Previous">←</button>
+  <button class="lb-next" id="lb-next" type="button" aria-label="Next">→</button>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="assets/mountain.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

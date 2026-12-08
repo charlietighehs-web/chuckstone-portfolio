@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Film · Chuck Stone</title>
+<meta name="description" content="Charles Harmon Stone (Chuck Stone): Film.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="dark-page">
+
+<header class="bar" id="bar">
+  <div class="wrap">
+    <a class="mark" href="index.html">Chuck Stone</a>
+    <nav class="nav" aria-label="Main menu">
+      <a href="about.html">About</a>
+      <a href="vagueism.html">Vagueism</a>
+      <a href="paintings.html">Paintings</a>
+      <a href="design.html">Design</a>
+      <a href="motion.html">3D &amp; Motion</a>
+      <a href="film.html" aria-current="page">Film</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://chuckstone.bigcartel.com/" target="_blank" rel="noopener">Shop ↗</a>
+      <a class="btn" href="Charles_Harmon_Stone_Resume.html">Resume</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-title">
+    <div class="wrap">
+      <div class="stage" id="stage">
+        <h1 class="name" id="name"><span class="last">Film<img src="assets/ui/swatch-red.webp" alt=""></span></h1>
+        <canvas id="mountain" aria-hidden="true"></canvas>
+      </div>
+      <div class="stage-ui" id="stage-ui">
+        <span class="eyebrow">Design Mountain</span>
+        <span class="stage-hint" id="stage-hint">Grab a letter and throw it.</span>
+        <button type="button" class="btn small" id="knock">Knock it down</button>
+        <button type="button" class="btn small" id="rebuild" hidden>Rebuild</button>
+      </div>
+      <p class="page-intro">Shorts and performance pieces that leave the meaning for the viewer to make. Shot, built, and cut myself. Hover to preview; click to watch with sound.</p>
+    </div>
+  </section>
+
+  <section class="section page-body room" id="film">
+    <div class="wrap">
+
+      <div class="films">
+        <div class="row">
+          <div class="stack" style="--g: 1">
+            <figure style="--ar: 16 / 9">
+              <button type="button" class="poster-btn" data-lb="video" data-src="assets/video/samurai.mp4" data-caption="<b>Untitled (Samurai)</b> · 3D short · 0:45">
+                <video src="assets/video/samurai.mp4" muted loop playsinline preload="none"></video>
+                <img src="assets/video/samurai.jpg" alt="A pagoda burning under a red sun" loading="lazy">
+                <span class="play">Watch · 0:45</span>
+              </button>
+              <figcaption class="cap"><b>Untitled (Samurai)</b> · 3D short</figcaption>
+            </figure>
+            <figure style="--ar: 16 / 9">
+              <button type="button" class="poster-btn" data-lb="video" data-src="assets/video/stranger-things.mp4" data-caption="<b>Stranger Things</b> · Short film · 1:42">
+                <video src="assets/video/stranger-things.mp4" muted loop playsinline preload="none"></video>
+                <img src="assets/video/stranger-things.jpg" alt="A dark figure standing in a doorway at the top of the stairs" loading="lazy">
+                <span class="play">Watch · 1:42</span>
+              </button>
+              <figcaption class="cap"><b>Stranger Things</b> · Short film</figcaption>
+            </figure>
+          </div>
+          <figure class="tall" style="--ar: 9 / 16; --g: .6">
+            <button type="button" class="poster-btn" data-lb="video" data-src="assets/video/burn.mp4" data-caption="<b>Untitled (Burn)</b> · Performance · 1:44">
+              <video src="assets/video/burn.mp4" muted loop playsinline preload="none"></video>
+              <img src="assets/video/burn.jpg" alt="The artist setting a painting alight on a wooden stand in the snow at dusk" loading="lazy">
+              <span class="play">Watch · 1:44</span>
+            </button>
+            <figcaption class="cap"><b>Untitled (Burn)</b> · Performance</figcaption>
+          </figure>
+          <figure class="tall" style="--ar: 9 / 16; --g: .6">
+            <button type="button" class="poster-btn" data-lb="video" data-src="assets/video/timeless.mp4" data-caption="<b>Timeless</b> · Live action and 3D · 0:24">
+              <video src="assets/video/timeless.mp4" muted loop playsinline preload="none"></video>
+              <img src="assets/video/timeless.jpg" alt="First-person view of hands by the River Liffey in Dublin" loading="lazy">
+              <span class="play">Watch · 0:24</span>
+            </button>
+            <figcaption class="cap"><b>Timeless</b> · Live action and 3D</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="next-page wrap" aria-label="Next page">
+    <a href="contact.html"><span class="eyebrow">Next</span><span>Contact →</span></a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Chuck Stone Design · <span id="yr">2026</span></span>
+    <span><a href="index.html">Menu</a> · <a href="contact.html">Contact</a> · <a href="https://chuckstone.bigcartel.com/" target="_blank" rel="noopener">Shop</a> · <a href="https://www.instagram.com/chuckstoneofficial/" target="_blank" rel="noopener">Instagram</a> · <a href="http://www.linkedin.com/in/charlie-harmon-stone-314bb3325" target="_blank" rel="noopener">LinkedIn</a> · <a href="Charles_Harmon_Stone_Resume.html">Resume</a></span>
+  </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Viewer">
+  <div class="lb-inner">
+    <div class="lb-stage" id="lb-stage"></div>
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+  <button class="lb-x" id="lb-x" type="button">Close ✕</button>
+  <button class="lb-prev" id="lb-prev" type="button" aria-label="Previous">←</button>
+  <button class="lb-next" id="lb-next" type="button" aria-label="Next">→</button>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="assets/mountain.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,1 @@
+﻿Put your face scan here as head.ply (a 3D Gaussian Splatting .ply from Scaniverse, Polycam, Postshot, Luma or KIRI) or head.splat. The menu page loads it automatically in place of head-placeholder.splat. If it comes in sideways or upside down, set data-rotate="x y z" (degrees) on the canvas in index.html; data-zoom and data-lift size and place it.

@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D & Motion · Chuck Stone</title>
+<meta name="description" content="Charles Harmon Stone (Chuck Stone): 3D & Motion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=UnifrakturMaguntia&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+</head>
+<body class="">
+
+<header class="bar" id="bar">
+  <div class="wrap">
+    <a class="mark" href="index.html">Chuck Stone</a>
+    <nav class="nav" aria-label="Main menu">
+      <a href="about.html">About</a>
+      <a href="vagueism.html">Vagueism</a>
+      <a href="paintings.html">Paintings</a>
+      <a href="design.html">Design</a>
+      <a href="motion.html" aria-current="page">3D &amp; Motion</a>
+      <a href="film.html">Film</a>
+      <a href="contact.html">Contact</a>
+      <a href="https://chuckstone.bigcartel.com/" target="_blank" rel="noopener">Shop ↗</a>
+      <a class="btn" href="Charles_Harmon_Stone_Resume.html">Resume</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="page-title">
+    <div class="wrap">
+      <div class="stage" id="stage">
+        <h1 class="name" id="name"><span class="last">3D &amp; Motion<img src="assets/ui/swatch-yellow.webp" alt=""></span></h1>
+        <canvas id="mountain" aria-hidden="true"></canvas>
+      </div>
+      <div class="stage-ui" id="stage-ui">
+        <span class="eyebrow">Design Mountain</span>
+        <span class="stage-hint" id="stage-hint">Grab a letter and throw it.</span>
+        <button type="button" class="btn small" id="knock">Knock it down</button>
+        <button type="button" class="btn small" id="rebuild" hidden>Rebuild</button>
+      </div>
+      <p class="page-intro">Loose bounds still need exact work. The last principle asks for an artist who covers the whole problem “with flawless technical execution.” Seven years of 3D environments and simulation in Blender, Houdini, Unreal Engine, and Reality Capture.</p>
+    </div>
+  </section>
+
+  <section class="section page-body" id="motion">
+    <div class="wrap">
+
+      <figure class="block">
+        <div class="pano" id="pano" role="img" aria-label="360-degree render of a room filling with floodwater; drag to look around">
+          <canvas></canvas>
+          <span class="hint" id="pano-hint">↔ Drag to look around</span>
+        </div>
+        <figcaption class="cap"><b>Flood</b> · 360° render. A room filling with water, rendered as a full sphere: drag sideways to turn.</figcaption>
+      </figure>
+
+      <div class="block" id="simulations">
+        <div class="col">
+          <h3 class="sub">Simulations</h3>
+          <p>Fluids, soft bodies, rigid bodies, and breaking glass. Each one sets up a few objects, lets the physics run, and keeps the result.</p>
+        </div>
+        <div class="media sims">
+          <div class="row">
+            <figure style="--ar: 16 / 9; --g: 1.7778">
+              <video class="loop" src="assets/video/sim-bitcoin-melt.mp4" poster="assets/video/sim-bitcoin-melt.jpg" muted loop playsinline preload="none" aria-label="A black Bitcoin symbol melting into a pool of liquid gold on a green floor"></video>
+              <figcaption class="cap"><b>Bitcoin Melt</b> · Houdini, melting solid</figcaption>
+            </figure>
+            <figure style="--ar: 9 / 16; --g: .5625">
+              <video class="loop" src="assets/video/cubes.mp4" poster="assets/video/cubes.jpg" muted loop playsinline preload="none" aria-label="A pill shape pressing into a stone bowl of orange cubes, from 50 cubes up to 1000"></video>
+              <figcaption class="cap"><b>50 to 1000 Cubes</b> · Rigid bodies</figcaption>
+            </figure>
+            <figure style="--ar: 9 / 16; --g: .5625">
+              <video class="loop" src="assets/video/sim-glass-case.mp4" poster="assets/video/sim-glass-case.jpg" muted loop playsinline preload="none" aria-label="A pink sphere breaks the glass case around a dancing figure on a marble plinth"></video>
+              <figcaption class="cap"><b>Glass Case</b> · Shattering glass</figcaption>
+            </figure>
+          </div>
+          <div class="row">
+            <figure style="--ar: 9 / 16; --g: 1">
+              <video class="loop" src="assets/video/sim-rings.mp4" poster="assets/video/sim-rings.jpg" muted loop playsinline preload="none" aria-label="A drop of black fluid squeezing through two glass rings into a stone bowl"></video>
+              <figcaption class="cap"><b>Rings</b> · Viscous fluid</figcaption>
+            </figure>
+            <figure style="--ar: 9 / 16; --g: 1">
+              <video class="loop" src="assets/video/sim-gears.mp4" poster="assets/video/sim-gears.jpg" muted loop playsinline preload="none" aria-label="A black soft block crushed between two turning gears, falling through a glass ring"></video>
+              <figcaption class="cap"><b>Gears</b> · Soft body</figcaption>
+            </figure>
+            <figure style="--ar: 9 / 16; --g: 1">
+              <video class="loop" src="assets/video/sim-gears-fluid.mp4" poster="assets/video/sim-gears-fluid.jpg" muted loop playsinline preload="none" aria-label="Black fluid pressed between gears, splashing through glass rings"></video>
+              <figcaption class="cap"><b>Gears, Fluid</b> · Liquid</figcaption>
+            </figure>
+            <figure style="--ar: 9 / 16; --g: 1">
+              <video class="loop" src="assets/video/sim-sphere.mp4" poster="assets/video/sim-sphere.jpg" muted loop playsinline preload="none" aria-label="A black sphere held between four chrome rings, deformed as two cones approach"></video>
+              <figcaption class="cap"><b>Sphere</b> · Soft body</figcaption>
+            </figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <nav class="next-page wrap" aria-label="Next page">
+    <a href="film.html"><span class="eyebrow">Next</span><span>Film →</span></a>
+  </nav>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Chuck Stone Design · <span id="yr">2026</span></span>
+    <span><a href="index.html">Menu</a> · <a href="contact.html">Contact</a> · <a href="https://chuckstone.bigcartel.com/" target="_blank" rel="noopener">Shop</a> · <a href="https://www.instagram.com/chuckstoneofficial/" target="_blank" rel="noopener">Instagram</a> · <a href="http://www.linkedin.com/in/charlie-harmon-stone-314bb3325" target="_blank" rel="noopener">LinkedIn</a> · <a href="Charles_Harmon_Stone_Resume.html">Resume</a></span>
+  </div>
+</footer>
+
+<dialog class="lb" id="lb" aria-label="Viewer">
+  <div class="lb-inner">
+    <div class="lb-stage" id="lb-stage"></div>
+    <div class="lb-cap" id="lb-cap"></div>
+  </div>
+  <button class="lb-x" id="lb-x" type="button">Close ✕</button>
+  <button class="lb-prev" id="lb-prev" type="button" aria-label="Previous">←</button>
+  <button class="lb-next" id="lb-next" type="button" aria-label="Next">→</button>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/matter-js/0.19.0/matter.min.js"></script>
+<script src="assets/mountain.js"></script>
+<script src="assets/site.js"></script>
+</body>
+</html>
