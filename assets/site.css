@@ -389,13 +389,14 @@
   .stage-hint { font-size: 14.5px; }
 
   /* ═══════════ Canvas: the weave of a bare patch of LVE, under every light page ═══════════ */
-  /* one gray tile at a fixed low opacity, so it reads the same over the wall, cream and white */
-  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612081343) 0 0 / 480px 480px repeat, var(--wall); }
-  .bar { background: url(ui/canvas-texture.webp?v=202612081343) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
+  /* a light-and-dark tile at 7%; the wall sits two levels brighter so the textured page averages the old plain wall */
+  body:not(.dark-page) { --wall: #f6f5f1; }
+  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, var(--wall); }
+  .bar { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
   body.dark-page .bar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
-  .principles { background: url(ui/canvas-texture.webp?v=202612081343) 0 0 / 480px 480px repeat, var(--paper); }
-  .proto figure { background: url(ui/canvas-texture.webp?v=202612081343) 0 0 / 480px 480px repeat, #fff; }
-  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612081343) 0 0 / 480px 480px repeat, var(--surface); }
+  .principles { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, var(--paper); }
+  .proto figure { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, #fff; }
+  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, var(--surface); }
   body:not(.dark-page) a.wordmark:hover { background: var(--ink); }
 
   /* mixed sizes on one line share a baseline instead of being centred on each other */
