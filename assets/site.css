@@ -351,3 +351,44 @@
     .head-stage { min-height: 46svh; }
   }
   @media (prefers-reduced-motion: reduce) { .head-stage canvas { transition: none; } }
+
+  /* ═══════════ The wordmark: a boxed CHUCK STONE, drawn like the Proteus app's ═══════════ */
+  :root { --surface: #ffffff; }
+  body.dark-page { --surface: #1a1a19; }
+  .wordmark {
+    display: inline-flex; align-items: center; height: 40px; padding: 0 12px 0 16px;   /* the tracking adds 4px after the last letter */
+    background: var(--surface); color: var(--ink); border: 1.5px solid var(--ink);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    font-family: "Inter Tight", var(--font); font-weight: 800; font-size: 15px; line-height: 1; letter-spacing: 4px; text-transform: uppercase;
+    text-decoration: none; white-space: nowrap;
+  }
+  a.wordmark:hover { background: var(--ink); color: var(--surface); }
+  .menu-top { display: flex; justify-content: center; }
+  .menu-links { margin-top: clamp(32px, 8vh, 96px); }
+
+  /* ═══════════ Type: EB Garamond for reading, Helvetica for titles and controls ═══════════ */
+  :root { --serif: "EB Garamond", Garamond, "Times New Roman", serif; }
+  body { font-family: var(--serif); font-size: 18.5px; line-height: 1.5; }
+  /* Garamond's default figures are old-style and rise and fall like lowercase letters:
+     use lining figures everywhere, so every number sits on the baseline */
+  body, .principles, ol li::marker { font-variant-numeric: lining-nums proportional-nums; font-feature-settings: "lnum" 1, "onum" 0; }
+  .principles ol li::marker, .principles ol.blank li::marker { font-variant-numeric: lining-nums tabular-nums; }
+  .name, h1, h2, h3, h4, .sub, .vg-question, .lede, .nav, .btn, .eyebrow, .tags span, .label b,
+  .contact-list dt, .contact-list dd, .ig-id, .ig dl, .next-page, footer, .t-zone b, .play,
+  .lb-x, .lb-prev, .lb-next, .menu-links, .menu-more, .stage-ui .eyebrow { font-family: var(--font); }
+  h1.wordmark { font-family: "Inter Tight", var(--font); }
+  .principles { font-size: clamp(17px, 1.6vw, 20px); }
+  .page-intro { font-size: clamp(20px, 1.9vw, 23px); line-height: 1.45; }
+  .bio { font-size: clamp(19px, 1.7vw, 21px); }
+  .vg-body p:not(.vg-question) { font-size: 19.5px; }
+  .label, .cap { font-size: 15.5px; line-height: 1.4; }
+  .label b { font-size: 13.5px; margin-bottom: 2px; }
+  .cap b { font-weight: 600; }
+  .views figcaption { font-size: 14.5px; }
+  .t-zone { font-size: 15.5px; }
+  .annotated figcaption p { font-size: 17.5px; }
+  .lb-cap { font-family: var(--serif); font-size: 16px; }
+  .stage-hint { font-size: 16.5px; }
+
+  /* mixed sizes on one line share a baseline instead of being centred on each other */
+  .stage-ui, .contact-list dd, .contact-list > div { align-items: baseline; }
