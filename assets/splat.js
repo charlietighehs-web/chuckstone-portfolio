@@ -5,6 +5,8 @@
 // To use a real scan, put it at assets/splat/head.ply (or head.splat): it is tried first.
 // Optional tuning on the canvas: data-rotate="x y z" (degrees, to fix a scan's orientation),
 // data-zoom (bigger number = bigger head), data-lift (move the head up or down, in head heights).
+// A file in the list can carry its own, which win when that file is the one loaded:
+//   assets/splat/head.splat#zoom=0.8&lift=0.1&rotate=0,10,0
 (() => {
   const canvas = document.getElementById('head');
   if (!canvas) return;
@@ -139,7 +141,7 @@
 
   // ── centre the scan, size it to two units tall, and apply the optional orientation fix ──
   function normalise(s) {
-    const deg = (canvas.dataset.rotate || '0 0 0').split(/\s+/).map(v => (+v || 0) * Math.PI / 180);
+    const deg = (canvas.dataset.rotate || '0 0 0').split(/[\s,]+/).map(v => (+v || 0) * Math.PI / 180);
     const R = mul3(rotZ3(deg[2]), mul3(rotY3(deg[1]), rotX3(deg[0])));
     const { n, pos } = s;
     for (let i = 0; i < n; i++) {
@@ -275,7 +277,8 @@
     const cx = r.left + r.width / 2, cy = r.top + r.height * 0.32;      // about where the eyes are
     const mx = Math.max(-1, Math.min(1, (e.clientX - cx) / (innerWidth / 2)));
     const my = Math.max(-1, Math.min(1, (e.clientY - cy) / (innerHeight / 2)));
-    tYaw = -mx * MAX_YAW; tPitch = my * MAX_PITCH; lastMove = performance.now();
+    const reach = +canvas.dataset.reach || 1;           // a front-only scan turns less, so its missing back stays hidden
+    tYaw = -mx * MAX_YAW * reach; tPitch = my * MAX_PITCH * reach; lastMove = performance.now();
   }, { passive: true });
   addEventListener('pointerleave', () => { lastMove = 0; });
 
@@ -288,7 +291,8 @@
   function frame(now) {
     if (!visible) { running = false; return; }
     if (!reduce && now - lastMove > 3500) {           // idle: a slow look around
-      tYaw = Math.sin(now / 2400) * 0.22; tPitch = Math.sin(now / 3700) * 0.05;
+      const reach = +canvas.dataset.reach || 1;
+      tYaw = Math.sin(now / 2400) * 0.22 * reach; tPitch = Math.sin(now / 3700) * 0.05 * reach;
     }
     const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000); lastFrame = now;
     const ease = 1 - Math.exp(-dt / 0.22);              // the same feel at any frame rate
@@ -316,11 +320,14 @@
   // ── load the first file that exists ──
   (async () => {
     const urls = (canvas.dataset.splat || '').split(/\s+/).filter(Boolean);
-    for (const url of urls) {
+    for (const entry of urls) {
+      const [url, frag] = entry.split('#');
       let res;
       try { res = await fetch(url); } catch { continue; }
       if (!res.ok) continue;
       try {
+        const opts = new URLSearchParams(frag || '');
+        for (const k of ['zoom', 'lift', 'rotate', 'reach']) if (opts.has(k)) canvas.dataset[k] = opts.get(k);
         const buf = await res.arrayBuffer();
         const s = /\.ply(\?|$)/i.test(url) ? readPly(buf) : readSplat(buf);
         if (!s.n) continue;
