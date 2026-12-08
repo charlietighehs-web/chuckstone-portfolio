@@ -391,13 +391,27 @@
   /* ═══════════ Canvas: the weave of a bare patch of LVE, under every light page ═══════════ */
   /* a light-and-dark tile at 7%; the wall sits two levels brighter so the textured page averages the old plain wall */
   body:not(.dark-page) { --wall: #f6f5f1; }
-  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, var(--wall); }
-  .bar { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
+  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, var(--wall); }
+  .bar { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
   body.dark-page .bar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
-  .principles { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, var(--paper); }
-  .proto figure { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, #fff; }
-  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612081347) 0 0 / 480px 480px repeat, var(--surface); }
+  .principles { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, var(--paper); }
+  .proto figure { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, #fff; }
+  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612081628) 0 0 / 480px 480px repeat, var(--surface); }
   body:not(.dark-page) a.wordmark:hover { background: var(--ink); }
+
+  /* ═══════════ Menu as one scene: head, links and canvas weave turn together with the cursor ═══════════ */
+  /* splat.js adds .scene-live when WebGL2 runs; it draws the weave on a far curved surface and
+     places each link on a nearer one, so without it the page keeps the plain stacked layout */
+  .menu-page.scene-live { overflow: hidden; }
+  .scene-live .menu { height: 100svh; min-height: 0; }
+  .scene-live .menu-top { position: relative; z-index: 3; }
+  .scene-live .head-stage { position: fixed; inset: 0; width: auto; min-height: 0; margin: 0; z-index: 0; }
+  .scene-live .head-stage canvas { pointer-events: none; }
+  .scene-live .menu-links, .scene-live .menu-more { position: fixed; z-index: 2; margin: 0; }
+  .scene-live .menu-links { inset: 0; max-width: none; display: block; pointer-events: none; }
+  .scene-live .menu-links a, .scene-live .menu-more { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; will-change: transform; }
+  .scene-live .menu-more { flex-wrap: nowrap; }
+  @media (max-width: 640px) { .scene-live .menu-more { gap: 8px 14px; font-size: 11px; letter-spacing: 0.1em; } }
 
   /* mixed sizes on one line share a baseline instead of being centred on each other */
   .stage-ui, .contact-list dd, .contact-list > div { align-items: baseline; }

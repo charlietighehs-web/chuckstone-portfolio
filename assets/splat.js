@@ -11,8 +11,10 @@
   const canvas = document.getElementById('head');
   if (!canvas) return;
   const gl = canvas.getContext('webgl2', { antialias: false, premultipliedAlpha: true, alpha: true });
-  const fail = msg => { canvas.closest('.head-stage')?.classList.add('no-splat'); console.warn('Splat head:', msg); };
+  const stage = canvas.closest('.head-stage');
+  const fail = msg => { stage?.classList.add('no-splat'); document.body.classList.remove('scene-live'); console.warn('Splat head:', msg); };
   if (!gl) return fail('WebGL2 is not available');
+  document.body.classList.add('scene-live');          // the whole menu becomes one scene (see site.css)
 
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const FOV = 30 * Math.PI / 180;
@@ -22,7 +24,7 @@
   const VS = `#version 300 es
   precision highp float; precision highp int; precision highp sampler2D;
   uniform sampler2D u_geo; uniform sampler2D u_col; uniform int u_texW;
-  uniform mat4 u_view; uniform vec2 u_focal; uniform vec2 u_viewport;
+  uniform mat4 u_view; uniform vec2 u_focal; uniform vec2 u_viewport; uniform vec2 u_center;
   in vec2 a_corner; in uint a_index;
   out vec4 v_color; out vec2 v_pos;
   ivec2 at(int t) { return ivec2(t % u_texW, t / u_texW); }
@@ -47,29 +49,53 @@
     vec2 major = min(sqrt(2.0 * l1), 1024.0) * dv;
     vec2 minor = min(sqrt(2.0 * l2), 1024.0) * vec2(dv.y, -dv.x);
     vec2 center = u_focal * cam.xy / cam.z;
-    vec2 px = center + a_corner.x * major + a_corner.y * minor;
+    vec2 px = center + a_corner.x * major + a_corner.y * minor + u_center;
     gl_Position = vec4(px.x / (0.5 * u_viewport.x), -px.y / (0.5 * u_viewport.y), 0.0, 1.0);
     v_color = texelFetch(u_col, ivec2(i % u_texW, i / u_texW), 0);
     v_pos = a_corner;
   }`;
   const FS = `#version 300 es
   precision highp float;
+  uniform float u_fade;
   in vec4 v_color; in vec2 v_pos; out vec4 o;
   void main() {
     float A = -dot(v_pos, v_pos);
     if (A < -4.0) discard;
-    float B = exp(A) * v_color.a;
+    float B = exp(A) * v_color.a * u_fade;
     o = vec4(B * v_color.rgb, B);
   }`;
 
-  function program() {
+  // the canvas weave, on part of a sphere round the resting camera: it faces the camera, and
+  // turns with the head because the camera orbits the head
+  const BG_VS = `#version 300 es
+  precision highp float;
+  uniform mat4 u_view; uniform vec2 u_focal; uniform vec2 u_viewport; uniform vec2 u_center;
+  uniform vec3 u_origin; uniform float u_radius; uniform float u_tile;
+  in vec2 a_ang; out vec2 v_uv;
+  void main() {
+    vec3 p = u_origin + u_radius * vec3(sin(a_ang.x) * cos(a_ang.y), sin(a_ang.y), cos(a_ang.x) * cos(a_ang.y));
+    vec4 cam = u_view * vec4(p, 1.0);
+    vec2 px = u_focal * cam.xy + u_center * cam.z;          // pixels, times w = depth
+    gl_Position = vec4(px.x / (0.5 * u_viewport.x), -px.y / (0.5 * u_viewport.y), 0.0, cam.z);
+    v_uv = a_ang * u_tile;
+  }`;
+  const BG_FS = `#version 300 es
+  precision highp float;
+  uniform sampler2D u_tex; uniform vec3 u_wall; uniform float u_has;
+  in vec2 v_uv; out vec4 o;
+  void main() {
+    vec4 t = texture(u_tex, v_uv);
+    o = vec4(mix(u_wall, t.rgb, t.a * u_has), 1.0);           // the same mix as the CSS overlay on the wall
+  }`;
+
+  function program(vs = VS, fs = FS) {
     const sh = (type, src) => {
       const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       return s;
     };
     const p = gl.createProgram();
-    gl.attachShader(p, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, FS));
+    gl.attachShader(p, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, fs));
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
@@ -269,14 +295,103 @@
     gl.bufferSubData(gl.ARRAY_BUFFER, 0, order);
   }
 
-  // ── the head turns toward the cursor ──
-  let lastFrame = 0, yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, lastMove = 0, sortedYaw = 1e9, sortedPitch = 1e9, visible = true, running = false, ready = false;
+  // ── the scene: the camera orbits the head as the cursor moves, so the head, the links and the
+  //    canvas weave all turn together. The links sit on a curved surface a little behind the head,
+  //    the weave on a farther one; both are parts of spheres round the resting camera, so at rest
+  //    they face it squarely and only lean as the scene turns.
+  const LINK_DEPTH = 1.1, WEAVE_DEPTH = 4.5;           // behind the head's centre, in half head heights
+  // where each link rests: fractions of the half screen from the centre (x right, y down)
+  const WIDE = { about: [-0.5, -0.42], vagueism: [0.5, -0.44], paintings: [-0.62, 0.04], design: [0.62, 0.0],
+                 motion: [-0.54, 0.48], film: [0.54, 0.46], contact: [0, -0.48], more: [0, -0.68] };
+  const TALL = { about: [-0.47, -0.6], vagueism: [0.47, -0.6], paintings: [-0.47, -0.46], design: [0.47, -0.46],
+                 motion: [-0.47, -0.32], film: [0.47, -0.32], contact: [0, -0.18], more: [0, -0.76] };
+  const items = [...document.querySelectorAll('.menu-links a')]
+    .map(el => ({ el, key: (el.getAttribute('href') || '').replace(/\.html$/, '') }));
+  const more = document.querySelector('.menu-more');
+  if (more) items.push({ el: more, key: 'more' });
+
+  // the first file's framing, so the scene doesn't jump when the head arrives
+  {
+    const opts = new URLSearchParams(((canvas.dataset.splat || '').split(/\s+/)[0] || '').split('#')[1] || '');
+    for (const k of ['zoom', 'lift', 'reach']) if (opts.has(k) && !canvas.dataset[k]) canvas.dataset[k] = opts.get(k);
+  }
+
+  // where the head sits: low and centred, its chin just above the bottom of the screen
+  function layout() {
+    const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight, tall = W / H < 0.9;
+    const Hs = tall ? Math.min(0.5 * H, 1.0 * W) : Math.min(0.6 * H, 0.9 * W);
+    const zoom = +canvas.dataset.zoom || 1, lift = +canvas.dataset.lift || 0;
+    const f = (Hs / 2) / Math.tan(FOV / 2), dist = (1.08 / Math.tan(FOV / 2)) / zoom;
+    return { W, H, tall, f, cx: W / 2, cy: H * 0.97 - f * (lift + 1) / dist, lift, dist };
+  }
+  const xform = (v, x, y, z) => [v[0] * x + v[4] * y + v[8] * z + v[12], v[1] * x + v[5] * y + v[9] * z + v[13], v[2] * x + v[6] * y + v[10] * z + v[14]];
+  const turn = (v, x, y, z) => [v[0] * x + v[4] * y + v[8] * z, v[1] * x + v[5] * y + v[9] * z, v[2] * x + v[6] * y + v[10] * z];
+
+  // each link: its resting spot on screen, cast back onto the link surface, then seen from the turned camera
+  function placeItems(view, L) {
+    const spots = L.tall ? TALL : WIDE, r = L.dist + LINK_DEPTH;
+    for (const it of items) {
+      const a = spots[it.key];
+      if (!a) continue;
+      const dx = (L.W / 2 * (1 + a[0]) - L.cx) / L.f, dy = (L.H / 2 * (1 + a[1]) - L.cy) / L.f, k = 1 / Math.hypot(dx, dy, 1);
+      const d = [dx * k, dy * k, k];                                  // direction from the resting camera
+      const c = xform(view, d[0] * r, d[1] * r - L.lift, d[2] * r - L.dist);
+      const n = turn(view, -d[0], -d[1], -d[2]);                       // the surface faces the resting camera
+      const cl = Math.hypot(c[0], c[1], c[2]), v = [-c[0] / cl, -c[1] / cl, -c[2] / cl];
+      const ay = Math.atan2(n[0], -n[2]) - Math.atan2(v[0], -v[2]);    // how far it leans from facing the camera
+      const ax = Math.atan2(n[1], -n[2]) - Math.atan2(v[1], -v[2]);
+      const s = (r * d[2]) / c[2];                                     // nearer is bigger
+      const x = L.cx + L.f * c[0] / c[2], y = L.cy + L.f * c[1] / c[2];
+      it.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -50%) scale(${s.toFixed(4)}) ` +
+        `perspective(${(L.f / s).toFixed(0)}px) rotateY(${ay.toFixed(4)}rad) rotateX(${(-ax).toFixed(4)}rad)`;
+    }
+  }
+
+  // the weave: a grid of angles on its sphere, and the tile from the page's own background
+  let bgProg, bgVao, bgCount = 0, hasTex = 0, texDone = false;
+  const wall = (() => {
+    const m = /^#?([0-9a-f]{6})$/i.exec(getComputedStyle(document.body).getPropertyValue('--wall').trim());
+    const h = m ? parseInt(m[1], 16) : 0xf6f5f1;
+    return [(h >> 16 & 255) / 255, (h >> 8 & 255) / 255, (h & 255) / 255];
+  })();
+  try {
+    bgProg = program(BG_VS, BG_FS);
+    const NX = 72, NY = 56, A = 1.35, E = 1.25, ang = [], idx = [];
+    for (let j = 0; j <= NY; j++) for (let i = 0; i <= NX; i++) ang.push(-A + 2 * A * i / NX, -E + 2 * E * j / NY);
+    for (let j = 0; j < NY; j++) for (let i = 0; i < NX; i++) {
+      const p = j * (NX + 1) + i, q = p + NX + 1;
+      idx.push(p, p + 1, q, p + 1, q + 1, q);
+    }
+    bgVao = gl.createVertexArray(); gl.bindVertexArray(bgVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(ang), gl.STATIC_DRAW);
+    const aAng = gl.getAttribLocation(bgProg, 'a_ang');
+    gl.enableVertexAttribArray(aAng); gl.vertexAttribPointer(aAng, 2, gl.FLOAT, false, 0, 0);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(idx), gl.STATIC_DRAW);
+    gl.bindVertexArray(null);
+    bgCount = idx.length;
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4));
+    const img = new Image();
+    img.onload = () => {
+      gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, t);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      hasTex = 1; texDone = true;
+    };
+    img.onerror = () => { texDone = true; };
+    if (canvas.dataset.texture) img.src = canvas.dataset.texture; else texDone = true;
+  } catch (err) { console.warn('Splat head: no weave', err); bgCount = 0; texDone = true; }
+
+  // ── the cursor turns the scene ──
+  let lastFrame = 0, yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, lastMove = 0, sortedYaw = 1e9, sortedPitch = 1e9;
+  let visible = true, running = false, ready = false, dead = false, shown = false, fadeFrom = 0, L = layout();
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
-    const r = canvas.getBoundingClientRect();
-    const cx = r.left + r.width / 2, cy = r.top + r.height * 0.32;      // about where the eyes are
-    const mx = Math.max(-1, Math.min(1, (e.clientX - cx) / (innerWidth / 2)));
-    const my = Math.max(-1, Math.min(1, (e.clientY - cy) / (innerHeight / 2)));
+    const eyeY = L.cy + L.f * (L.lift - 0.35) / L.dist;              // about where the eyes are
+    const mx = Math.max(-1, Math.min(1, (e.clientX - L.cx) / (L.W / 2)));
+    const my = Math.max(-1, Math.min(1, (e.clientY - eyeY) / (L.H / 2)));
     const reach = +canvas.dataset.reach || 1;           // a front-only scan turns less, so its missing back stays hidden
     tYaw = -mx * MAX_YAW * reach; tPitch = my * MAX_PITCH * reach; lastMove = performance.now();
   }, { passive: true });
@@ -289,7 +404,7 @@
   }
 
   function frame(now) {
-    if (!visible) { running = false; return; }
+    if (!visible || dead) { running = false; return; }
     if (!reduce && now - lastMove > 3500) {           // idle: a slow look around
       const reach = +canvas.dataset.reach || 1;
       tYaw = Math.sin(now / 2400) * 0.22 * reach; tPitch = Math.sin(now / 3700) * 0.05 * reach;
@@ -299,23 +414,46 @@
     yaw += (tYaw - yaw) * ease; pitch += (tPitch - pitch) * ease;
     canvas.dataset.turn = (yaw * 57.3).toFixed(0) + ' ' + (pitch * 57.3).toFixed(0);   // degrees, for checking
     size();
-    const W = canvas.width, H = canvas.height;
-    const f = (H / 2) / Math.tan(FOV / 2);
-    const zoom = +canvas.dataset.zoom || 1, lift = +canvas.dataset.lift || 0;
-    const dist = (1.08 / Math.tan(FOV / 2)) / zoom;
-    const view = viewMatrix(yaw, pitch, dist, lift);
-    if (Math.abs(yaw - sortedYaw) + Math.abs(pitch - sortedPitch) > 0.012) { sort(view); sortedYaw = yaw; sortedPitch = pitch; }
+    L = layout();
+    const W = canvas.width, H = canvas.height, px = W / Math.max(1, L.W);
+    const f = L.f * px, cx = (L.cx - L.W / 2) * px, cy = (L.cy - L.H / 2) * px;
+    const view = viewMatrix(yaw, pitch, L.dist, L.lift);
     gl.viewport(0, 0, W, H);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
-    gl.uniformMatrix4fv(gl.getUniformLocation(prog, 'u_view'), false, view);
-    gl.uniform2f(gl.getUniformLocation(prog, 'u_focal'), f, f);
-    gl.uniform2f(gl.getUniformLocation(prog, 'u_viewport'), W, H);
-    gl.bindVertexArray(vao);
-    gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 4, n);
+    gl.clearColor(wall[0], wall[1], wall[2], 1); gl.clear(gl.COLOR_BUFFER_BIT);
+
+    if (bgCount) {
+      gl.disable(gl.BLEND);
+      gl.useProgram(bgProg);
+      const u = name => gl.getUniformLocation(bgProg, name);
+      gl.uniformMatrix4fv(u('u_view'), false, view);
+      gl.uniform2f(u('u_focal'), f, f); gl.uniform2f(u('u_viewport'), W, H); gl.uniform2f(u('u_center'), cx, cy);
+      gl.uniform3f(u('u_origin'), 0, -L.lift, -L.dist); gl.uniform1f(u('u_radius'), L.dist + WEAVE_DEPTH);
+      gl.uniform1f(u('u_tile'), L.f / 480);              // one tile = 480 css px at rest, as in the CSS
+      gl.uniform1i(u('u_tex'), 2); gl.uniform3f(u('u_wall'), wall[0], wall[1], wall[2]); gl.uniform1f(u('u_has'), hasTex);
+      gl.bindVertexArray(bgVao);
+      gl.drawElements(gl.TRIANGLES, bgCount, gl.UNSIGNED_SHORT, 0);
+    }
+
+    if (ready) {
+      if (Math.abs(yaw - sortedYaw) + Math.abs(pitch - sortedPitch) > 0.012) { sort(view); sortedYaw = yaw; sortedPitch = pitch; }
+      gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(prog);
+      const u = name => gl.getUniformLocation(prog, name);
+      gl.uniformMatrix4fv(u('u_view'), false, view);
+      gl.uniform2f(u('u_focal'), f, f); gl.uniform2f(u('u_viewport'), W, H); gl.uniform2f(u('u_center'), cx, cy);
+      gl.uniform1f(u('u_fade'), reduce ? 1 : Math.min(1, (now - fadeFrom) / 1400));
+      gl.bindVertexArray(vao);
+      gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 4, n);
+    }
+
+    placeItems(view, L);
+    if (!shown && texDone) { shown = true; stage?.classList.add('ready'); }
     requestAnimationFrame(frame);
   }
-  function start() { if (ready && visible && !running) { running = true; requestAnimationFrame(frame); } }
+  function start() { if (visible && !running && !dead) { running = true; requestAnimationFrame(frame); } }
+  placeItems(viewMatrix(0, 0, L.dist, L.lift), L);     // in place before the first paint
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; start(); }).observe(canvas);
+  start();
 
   // ── load the first file that exists ──
   (async () => {
@@ -333,13 +471,16 @@
         if (!s.n) continue;
         normalise(s);
         upload(s);
-        ready = true;
-        canvas.closest('.head-stage')?.classList.add('ready');
+        ready = true; fadeFrom = performance.now();
         canvas.dataset.loaded = url;
         start();
         return;
       } catch (err) { console.warn('Splat head: could not read', url, err); }
     }
+    // no head at all: back to the plain page with the drawn portrait
+    dead = true;
+    stage?.classList.remove('ready');
+    for (const it of items) it.el.style.transform = '';
     fail('no splat file could be loaded');
   })();
 })();
