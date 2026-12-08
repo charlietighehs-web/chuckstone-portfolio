@@ -324,7 +324,6 @@
   body.dark-page .next-page a:hover span:last-child { color: #8fb0ff; }
 
   /* ═══════════ Menu page: the links sit above the head ═══════════ */
-  body.menu-page { background: var(--wall); }
   .menu { position: relative; min-height: 100svh; display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(28px, 5vh, 56px) var(--gutter) 0; overflow: hidden; }
   .menu-name { font-size: 13px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; }
   .menu-role { margin-top: 8px; font-size: 14px; color: var(--muted); }
@@ -366,29 +365,38 @@
   .menu-top { display: flex; justify-content: center; }
   .menu-links { margin-top: clamp(32px, 8vh, 96px); }
 
-  /* ═══════════ Type: EB Garamond for reading, Helvetica for titles and controls ═══════════ */
-  :root { --serif: "EB Garamond", Garamond, "Times New Roman", serif; }
-  body { font-family: var(--serif); font-size: 18.5px; line-height: 1.5; }
-  /* Garamond's default figures are old-style and rise and fall like lowercase letters:
-     use lining figures everywhere, so every number sits on the baseline */
-  body, .principles, ol li::marker { font-variant-numeric: lining-nums proportional-nums; font-feature-settings: "lnum" 1, "onum" 0; }
+  /* ═══════════ Type: Inter for reading, Helvetica for titles and controls ═══════════ */
+  /* Inter is Helvetica's screen-era cousin (and the family of the Inter Tight wordmark):
+     a taller x-height and open shapes keep small text readable. */
+  :root { --text: "Inter", "Helvetica Neue", Helvetica, Arial, sans-serif; }
+  body { font-family: var(--text); font-size: 16.5px; line-height: 1.6; letter-spacing: -0.005em; font-feature-settings: "cv11" 1, "ss03" 1; }
+  body, ol li::marker { font-variant-numeric: lining-nums proportional-nums; }
   .principles ol li::marker, .principles ol.blank li::marker { font-variant-numeric: lining-nums tabular-nums; }
   .name, h1, h2, h3, h4, .sub, .vg-question, .lede, .nav, .btn, .eyebrow, .tags span, .label b,
   .contact-list dt, .contact-list dd, .ig-id, .ig dl, .next-page, footer, .t-zone b, .play,
   .lb-x, .lb-prev, .lb-next, .menu-links, .menu-more, .stage-ui .eyebrow { font-family: var(--font); }
   h1.wordmark { font-family: "Inter Tight", var(--font); }
-  .principles { font-size: clamp(17px, 1.6vw, 20px); }
-  .page-intro { font-size: clamp(20px, 1.9vw, 23px); line-height: 1.45; }
-  .bio { font-size: clamp(19px, 1.7vw, 21px); }
-  .vg-body p:not(.vg-question) { font-size: 19.5px; }
-  .label, .cap { font-size: 15.5px; line-height: 1.4; }
-  .label b { font-size: 13.5px; margin-bottom: 2px; }
+  .page-intro { font-size: clamp(18px, 1.6vw, 20px); line-height: 1.55; }
+  .bio { font-size: clamp(16.5px, 1.4vw, 18px); line-height: 1.65; }
+  .vg-body p:not(.vg-question) { font-size: 17px; }
+  .label, .cap { font-size: 13.5px; line-height: 1.45; }
+  .label b { font-size: 13px; margin-bottom: 2px; }
   .cap b { font-weight: 600; }
-  .views figcaption { font-size: 14.5px; }
-  .t-zone { font-size: 15.5px; }
-  .annotated figcaption p { font-size: 17.5px; }
-  .lb-cap { font-family: var(--serif); font-size: 16px; }
-  .stage-hint { font-size: 16.5px; }
+  .views figcaption { font-size: 12.5px; }
+  .t-zone { font-size: 13.5px; }
+  .annotated figcaption p { font-size: 15.5px; }
+  .lb-cap { font-family: var(--text); font-size: 14px; }
+  .stage-hint { font-size: 14.5px; }
+
+  /* ═══════════ Canvas: the weave of a bare patch of LVE, under every light page ═══════════ */
+  /* one gray tile at a fixed low opacity, so it reads the same over the wall, cream and white */
+  body:not(.dark-page) { background: url(ui/canvas-texture.webp) 0 0 / 480px 480px repeat, var(--wall); }
+  .bar { background: url(ui/canvas-texture.webp) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
+  body.dark-page .bar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
+  .principles { background: url(ui/canvas-texture.webp) 0 0 / 480px 480px repeat, var(--paper); }
+  .proto figure { background: url(ui/canvas-texture.webp) 0 0 / 480px 480px repeat, #fff; }
+  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp) 0 0 / 480px 480px repeat, var(--surface); }
+  body:not(.dark-page) a.wordmark:hover { background: var(--ink); }
 
   /* mixed sizes on one line share a baseline instead of being centred on each other */
   .stage-ui, .contact-list dd, .contact-list > div { align-items: baseline; }
