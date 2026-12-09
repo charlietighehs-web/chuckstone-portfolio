@@ -186,8 +186,16 @@
     const step = Math.max(1, Math.floor(n / 40000)), xs = [], ys = [], zs = [];
     for (let i = 0; i < n; i += step) if (s.color[i * 4 + 3] > 60) { xs.push(pos[i * 3]); ys.push(pos[i * 3 + 1]); zs.push(pos[i * 3 + 2]); }
     const q = (a, p) => { a.sort((u, v) => u - v); return a[Math.floor(p * (a.length - 1))]; };
-    const cx = (q(xs, 0.02) + q(xs, 0.98)) / 2, cz = (q(zs, 0.02) + q(zs, 0.98)) / 2;
-    const y0 = q(ys, 0.01), y1 = q(ys, 0.99), cy = (y0 + y1) / 2;
+    const y0 = q(ys.slice(), 0.01), y1 = q(ys.slice(), 0.99), cy = (y0 + y1) / 2;
+    // centre left-right and front-back on the head itself, at face height (below a hat brim,
+    // above the shoulders), so the head turns about its own axis
+    const hx = [], hz = [];
+    for (let j = 0; j < ys.length; j++) {
+      const t = (ys[j] - y0) / Math.max(1e-6, y1 - y0);
+      if (t > 0.3 && t < 0.6) { hx.push(xs[j]); hz.push(zs[j]); }
+    }
+    if (hx.length < 50) { hx.push(...xs); hz.push(...zs); }
+    const cx = (q(hx, 0.02) + q(hx, 0.98)) / 2, cz = (q(hz, 0.02) + q(hz, 0.98)) / 2;
     const k = 2 / Math.max(1e-6, y1 - y0);
     for (let i = 0; i < n; i++) {
       pos[i * 3] = (pos[i * 3] - cx) * k; pos[i * 3 + 1] = (pos[i * 3 + 1] - cy) * k; pos[i * 3 + 2] = (pos[i * 3 + 2] - cz) * k;
@@ -302,7 +310,7 @@
   const LINK_DEPTH = 1.1, WEAVE_DEPTH = 4.5;           // behind the head's centre, in half head heights
   // where each link rests: fractions of the half screen from the centre (x right, y down)
   const WIDE = { about: [-0.5, -0.42], vagueism: [0.5, -0.44], paintings: [-0.62, 0.04], design: [0.62, 0.0],
-                 motion: [-0.54, 0.48], film: [0.54, 0.46], contact: [0, -0.56], more: [0, -0.71] };
+                 motion: [-0.54, 0.48], film: [0.54, 0.46], contact: [0, -0.6], more: [0, -0.735] };
   const TALL = { about: [-0.47, -0.6], vagueism: [0.47, -0.6], paintings: [-0.47, -0.46], design: [0.47, -0.46],
                  motion: [-0.47, -0.32], film: [0.47, -0.32], contact: [0, -0.18], more: [0, -0.76] };
   const items = [...document.querySelectorAll('.menu-links a')]
@@ -322,7 +330,7 @@
   // where the head sits: low and centred, its chin just above the bottom of the screen
   function layout() {
     const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight, tall = W / H < 0.9;
-    const Hs = tall ? Math.min(0.5 * H, 1.0 * W) : Math.min(0.6 * H, 0.9 * W);
+    const Hs = tall ? Math.min(0.44 * H, 0.86 * W) : Math.min(0.6 * H, 0.9 * W);
     const zoom = +canvas.dataset.zoom || 1, lift = +canvas.dataset.lift || 0;
     const f = (Hs / 2) / Math.tan(FOV / 2), dist = (1.08 / Math.tan(FOV / 2)) / zoom;
     return { W, H, tall, f, cx: W / 2, cy: H * 0.97 - f * (lift + 1) / dist, lift, dist };
