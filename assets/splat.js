@@ -310,9 +310,12 @@
   const more = document.querySelector('.menu-more');
   if (more) items.push({ el: more, key: 'more' });
 
+  // phones (narrow or touch screens) get the lighter copy in data-splat-phone, when the page names one
+  const fileList = (matchMedia('(max-width: 760px), (pointer: coarse)').matches && canvas.dataset.splatPhone) || canvas.dataset.splat || '';
+
   // the first file's framing, so the scene doesn't jump when the head arrives
   {
-    const opts = new URLSearchParams(((canvas.dataset.splat || '').split(/\s+/)[0] || '').split('#')[1] || '');
+    const opts = new URLSearchParams((fileList.split(/\s+/)[0] || '').split('#')[1] || '');
     for (const k of ['zoom', 'lift', 'reach']) if (opts.has(k) && !canvas.dataset[k]) canvas.dataset[k] = opts.get(k);
   }
 
@@ -457,7 +460,7 @@
 
   // ── load the first file that exists ──
   (async () => {
-    const urls = (canvas.dataset.splat || '').split(/\s+/).filter(Boolean);
+    const urls = fileList.split(/\s+/).filter(Boolean);
     for (const entry of urls) {
       const [url, frag] = entry.split('#');
       let res;
