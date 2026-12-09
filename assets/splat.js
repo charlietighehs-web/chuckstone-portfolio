@@ -25,9 +25,36 @@
   precision highp float; precision highp int; precision highp sampler2D;
   uniform sampler2D u_geo; uniform sampler2D u_col; uniform int u_texW;
   uniform mat4 u_view; uniform vec2 u_focal; uniform vec2 u_viewport; uniform vec2 u_center;
+  uniform sampler2D u_sh; uniform int u_shDeg; uniform float u_shScale; uniform mat3 u_shRot; uniform vec3 u_camPos;
   in vec2 a_corner; in uint a_index;
   out vec4 v_color; out vec2 v_pos;
   ivec2 at(int t) { return ivec2(t % u_texW, t / u_texW); }
+
+  // view-dependent colour (spherical harmonics, bands 1-3, as 3DGS trains them): d is the
+  // direction from the camera to the splat in the training axes; 12 RGBA8 texels hold 15 RGB
+  // coefficients as bytes
+  vec3 shColor(int i, vec3 d) {
+    float b[48];
+    for (int j = 0; j < 12; j++) {
+      vec4 t = texelFetch(u_sh, at(i * 12 + j), 0) * 255.0;
+      b[j * 4] = t.x; b[j * 4 + 1] = t.y; b[j * 4 + 2] = t.z; b[j * 4 + 3] = t.w;
+    }
+    vec3 c[15];
+    for (int k = 0; k < 15; k++) c[k] = (vec3(b[k * 3], b[k * 3 + 1], b[k * 3 + 2]) - 128.0) / 127.0 * u_shScale;
+    float x = d.x, y = d.y, z = d.z, xx = x * x, yy = y * y, zz = z * z;
+    vec3 r = 0.4886025 * (-y * c[0] + z * c[1] - x * c[2]);
+    if (u_shDeg > 1) {
+      r += 1.0925484 * x * y * c[3] - 1.0925484 * y * z * c[4] + 0.3153916 * (2.0 * zz - xx - yy) * c[5]
+         - 1.0925484 * x * z * c[6] + 0.5462742 * (xx - yy) * c[7];
+      if (u_shDeg > 2) {
+        r += -0.5900436 * y * (3.0 * xx - yy) * c[8] + 2.8906114 * x * y * z * c[9]
+           - 0.4570458 * y * (4.0 * zz - xx - yy) * c[10] + 0.3731763 * z * (2.0 * zz - 3.0 * xx - 3.0 * yy) * c[11]
+           - 0.4570458 * x * (4.0 * zz - xx - yy) * c[12] + 1.4453057 * z * (xx - yy) * c[13]
+           - 0.5900436 * x * (xx - 3.0 * yy) * c[14];
+      }
+    }
+    return r;
+  }
   void main() {
     int i = int(a_index);
     vec4 g0 = texelFetch(u_geo, at(i * 3), 0);
@@ -52,6 +79,7 @@
     vec2 px = center + a_corner.x * major + a_corner.y * minor + u_center;
     gl_Position = vec4(px.x / (0.5 * u_viewport.x), -px.y / (0.5 * u_viewport.y), 0.0, 1.0);
     v_color = texelFetch(u_col, ivec2(i % u_texW, i / u_texW), 0);
+    if (u_shDeg > 0) v_color.rgb = clamp(v_color.rgb + shColor(i, normalize(u_shRot * (g0.xyz - u_camPos))), 0.0, 1.0);
     v_pos = a_corner;
   }`;
   const FS = `#version 300 es
@@ -169,6 +197,7 @@
   function normalise(s) {
     const deg = (canvas.dataset.rotate || '0 0 0').split(/[\s,]+/).map(v => (+v || 0) * Math.PI / 180);
     const R = mul3(rotZ3(deg[2]), mul3(rotY3(deg[1]), rotX3(deg[0])));
+    normRot = R;                                     // the view-dependent colour needs it undone
     const { n, pos } = s;
     for (let i = 0; i < n; i++) {
       const x = pos[i * 3], y = pos[i * 3 + 1], z = pos[i * 3 + 2];
@@ -234,6 +263,28 @@
 
   // ── GPU upload: geometry (centre + covariance) and color as data textures ──
   let n = 0, texW = 2048, prog, vao, indexBuf, order, depth32, keys, counts, posArr;
+  let normRot = [1, 0, 0, 0, 1, 0, 0, 0, 1], shDeg = 0, shScale = 1, shRot = new Float32Array([1, 0, 0, 0, 1, 0, 0, 0, 1]);
+
+  // the companion .sh file (see splat_for_web.py): view-dependent colour for each splat, in order
+  function uploadSH(buf) {
+    const head = new DataView(buf, 0, 52);
+    if (head.getUint32(0, true) !== 0x31514853 || head.getUint32(4, true) !== n) return;   // 'SHQ1', same count
+    const deg = head.getUint32(8, true), F = [];
+    for (let k = 0; k < 9; k++) F.push(head.getFloat32(16 + k * 4, true));       // training -> file axes, row-major
+    // undo both turns: training axes = F^T * normRot^T * scene axes (sent column-major)
+    const M = new Float32Array(9);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      let v = 0; for (let k = 0; k < 3; k++) v += F[k * 3 + r] * normRot[k * 3 + c];
+      M[c * 3 + r] = v;
+    }
+    const rows = Math.ceil(n * 12 / texW), data = new Uint8Array(texW * rows * 4);
+    data.set(new Uint8Array(buf, 52, n * 48));
+    const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, t);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, texW, rows, 0, gl.RGBA, gl.UNSIGNED_BYTE, data);
+    shDeg = deg; shScale = head.getFloat32(12, true); shRot = M;
+  }
   function upload(s) {
     n = s.n; posArr = s.pos;
     const geoRows = Math.ceil(n * 3 / texW), colRows = Math.ceil(n / texW);
@@ -453,6 +504,10 @@
       gl.uniformMatrix4fv(u('u_view'), false, view);
       gl.uniform2f(u('u_focal'), f, f); gl.uniform2f(u('u_viewport'), W, H); gl.uniform2f(u('u_center'), cx, cy);
       gl.uniform1f(u('u_fade'), reduce ? 1 : Math.min(1, (now - fadeFrom) / 1400));
+      gl.uniform1i(u('u_sh'), 3); gl.uniform1i(u('u_shDeg'), shDeg); gl.uniform1f(u('u_shScale'), shScale);
+      gl.uniformMatrix3fv(u('u_shRot'), false, shRot);
+      const tx = view[12], ty = view[13], tz = view[14];        // camera position: -V^T t
+      gl.uniform3f(u('u_camPos'), -(view[0] * tx + view[1] * ty + view[2] * tz), -(view[4] * tx + view[5] * ty + view[6] * tz), -(view[8] * tx + view[9] * ty + view[10] * tz));
       gl.bindVertexArray(vao);
       gl.drawArraysInstanced(gl.TRIANGLE_FAN, 0, 4, n);
     }
@@ -482,6 +537,11 @@
         if (!s.n) continue;
         normalise(s);
         upload(s);
+        if (/\.splat(\?|$)/i.test(url)) {                  // its view-dependent colour, if there is one
+          try { const r2 = await fetch(url.replace(/\.splat(\?|$)/i, '.sh$1')); if (r2.ok) uploadSH(await r2.arrayBuffer()); }
+          catch (err) { console.warn('Splat head: no view-dependent colour', err); }
+        }
+        canvas.dataset.sh = shDeg;
         ready = true; fadeFrom = performance.now();
         canvas.dataset.loaded = url;
         start();
