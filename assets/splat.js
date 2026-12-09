@@ -302,7 +302,7 @@
   const LINK_DEPTH = 1.1, WEAVE_DEPTH = 4.5;           // behind the head's centre, in half head heights
   // where each link rests: fractions of the half screen from the centre (x right, y down)
   const WIDE = { about: [-0.5, -0.42], vagueism: [0.5, -0.44], paintings: [-0.62, 0.04], design: [0.62, 0.0],
-                 motion: [-0.54, 0.48], film: [0.54, 0.46], contact: [0, -0.48], more: [0, -0.68] };
+                 motion: [-0.54, 0.48], film: [0.54, 0.46], contact: [0, -0.56], more: [0, -0.71] };
   const TALL = { about: [-0.47, -0.6], vagueism: [0.47, -0.6], paintings: [-0.47, -0.46], design: [0.47, -0.46],
                  motion: [-0.47, -0.32], film: [0.47, -0.32], contact: [0, -0.18], more: [0, -0.76] };
   const items = [...document.querySelectorAll('.menu-links a')]
