@@ -26,9 +26,11 @@
   uniform sampler2D u_geo; uniform sampler2D u_col; uniform int u_texW;
   uniform mat4 u_view; uniform vec2 u_focal; uniform vec2 u_viewport; uniform vec2 u_center;
   uniform sampler2D u_sh; uniform int u_shDeg; uniform float u_shScale; uniform mat3 u_shRot; uniform vec3 u_camPos;
+  uniform float u_t; uniform float u_glitch; uniform float u_gseed;
   in vec2 a_corner; in uint a_index;
-  out vec4 v_color; out vec2 v_pos;
+  out vec4 v_color; out vec2 v_pos; out float v_m; out float v_edge; out vec3 v_holo;
   ivec2 at(int t) { return ivec2(t % u_texW, t / u_texW); }
+  float hash(float x) { return fract(sin(x * 12.9898) * 43758.5453); }
 
   // view-dependent colour (spherical harmonics, bands 1-3, as 3DGS trains them): d is the
   // direction from the camera to the splat in the training axes; 12 RGBA8 texels hold 15 RGB
@@ -77,20 +79,43 @@
     vec2 minor = min(sqrt(2.0 * l2), 1024.0) * vec2(dv.y, -dv.x);
     vec2 center = u_focal * cam.xy / cam.z;
     vec2 px = center + a_corner.x * major + a_corner.y * minor + u_center;
+
+    // the hologram load-in (u_t: seconds since the head arrived). A scan edge climbs from the
+    // collar to the hat (model y points down, -1 hat .. 1 collar), drawing the head in blue;
+    // rows of it slip sideways now and then; from 2.2s it resolves into the real colours, and
+    // from 3.3s every term below is exactly zero, so the head is drawn as it always was
+    float hgt = clamp(0.5 - 0.5 * g0.y, 0.0, 1.0);
+    float sweep = smoothstep(0.0, 1.0, u_t / 1.8);
+    float lead = -0.1 + 1.3 * sweep - hgt - hash(float(i)) * 0.06;
+    v_m = 1.0 - smoothstep(2.2, 3.3, u_t);
+    v_edge = exp(-pow(lead / 0.04, 2.0)) * (1.0 - smoothstep(1.6, 1.9, u_t));
+    float band = floor(hgt * 22.0 + u_gseed);
+    px.x += u_glitch * step(0.7, hash(band + 3.1)) * (hash(band + 7.7) - 0.5) * 2.0 * v_m;
+
     gl_Position = vec4(px.x / (0.5 * u_viewport.x), -px.y / (0.5 * u_viewport.y), 0.0, 1.0);
     v_color = texelFetch(u_col, ivec2(i % u_texW, i / u_texW), 0);
     if (u_shDeg > 0) v_color.rgb = clamp(v_color.rgb + shColor(i, normalize(u_shRot * (g0.xyz - u_camPos))), 0.0, 1.0);
+    float l = dot(v_color.rgb, vec3(0.3, 0.59, 0.11));
+    v_holo = mix(vec3(0.03, 0.16, 0.78), vec3(0.5, 0.8, 1.0), smoothstep(0.12, 0.85, l));
+    v_color.a *= smoothstep(0.0, 0.05, lead);
     v_pos = a_corner;
   }`;
   const FS = `#version 300 es
   precision highp float;
-  uniform float u_fade;
-  in vec4 v_color; in vec2 v_pos; out vec4 o;
+  uniform float u_scanPx; uniform float u_roll; uniform float u_flick;
+  in vec4 v_color; in vec2 v_pos; in float v_m; in float v_edge; in vec3 v_holo; out vec4 o;
   void main() {
     float A = -dot(v_pos, v_pos);
     if (A < -4.0) discard;
-    float B = exp(A) * v_color.a * u_fade;
-    o = vec4(B * v_color.rgb, B);
+    float B = exp(A) * v_color.a;
+    // scanlines every 4 css px, a brighter band rolling up through them, and the flicker
+    float y = gl_FragCoord.y / u_scanPx;
+    float scan = 0.42 + 0.58 * smoothstep(0.15, 0.45, abs(fract(y / 4.0) - 0.5));
+    float roll = 0.35 * exp(-pow((gl_FragCoord.y - u_roll) / (36.0 * u_scanPx), 2.0));
+    float a = B * mix(1.0, min(1.0, (0.68 * scan + roll) * u_flick), v_m);
+    vec3 rgb = mix(v_color.rgb, min(vec3(1.0), v_holo * (1.0 + roll)), v_m);
+    float e = v_edge * B;
+    o = vec4(rgb * a + vec3(0.1, 0.62, 1.0) * e, min(1.0, a + e));
   }`;
 
   // the canvas weave, on part of a sphere round the resting camera: it faces the camera, and
@@ -459,6 +484,8 @@
   }, { passive: true });
   addEventListener('pointerleave', () => { lastMove = 0; });
 
+  const hash = x => { const s = Math.sin(x * 12.9898) * 43758.5453; return s - Math.floor(s); };
+
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
     const w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
@@ -471,7 +498,7 @@
       const reach = +canvas.dataset.reach || 1;
       tYaw = Math.sin(now / 2400) * 0.22 * reach; tPitch = Math.sin(now / 3700) * 0.05 * reach;
     }
-    const dt = Math.min(0.1, (now - (lastFrame || now)) / 1000); lastFrame = now;
+    const dt = Math.max(0, Math.min(0.1, (now - (lastFrame || now)) / 1000)); lastFrame = now;
     const ease = 1 - Math.exp(-dt / 0.22);              // the same feel at any frame rate
     yaw += (tYaw - yaw) * ease; pitch += (tPitch - pitch) * ease;
     canvas.dataset.turn = (yaw * 57.3).toFixed(0) + ' ' + (pitch * 57.3).toFixed(0);   // degrees, for checking
@@ -503,7 +530,17 @@
       const u = name => gl.getUniformLocation(prog, name);
       gl.uniformMatrix4fv(u('u_view'), false, view);
       gl.uniform2f(u('u_focal'), f, f); gl.uniform2f(u('u_viewport'), W, H); gl.uniform2f(u('u_center'), cx, cy);
-      gl.uniform1f(u('u_fade'), reduce ? 1 : Math.min(1, (now - fadeFrom) / 1400));
+      // the hologram load-in: flicker (with three short dropouts), sideways glitches, and the
+      // rolling band; reduced motion skips straight to the finished head
+      const t = reduce ? 99 : (now - fadeFrom) / 1000, beat = Math.floor(t * 20), slip = Math.floor(t * 12);
+      let flick = 1, glitch = 0;
+      if (t < 3.3) {
+        flick = (t > 0.55 && t < 0.62) || (t > 1.25 && t < 1.31) || (t > 2.25 && t < 2.3) ? 0.3 : 0.8 + 0.2 * hash(beat);
+        if (t < 2.6 && hash(slip + 50) > 0.72) glitch = (5 + 9 * hash(slip + 90)) * px;
+      }
+      gl.uniform1f(u('u_t'), t); gl.uniform1f(u('u_flick'), flick);
+      gl.uniform1f(u('u_glitch'), glitch); gl.uniform1f(u('u_gseed'), slip * 7);
+      gl.uniform1f(u('u_scanPx'), px); gl.uniform1f(u('u_roll'), ((t * 0.55) % 1.4 - 0.2) * H);
       gl.uniform1i(u('u_sh'), 3); gl.uniform1i(u('u_shDeg'), shDeg); gl.uniform1f(u('u_shScale'), shScale);
       gl.uniformMatrix3fv(u('u_shRot'), false, shRot);
       const tx = view[12], ty = view[13], tz = view[14];        // camera position: -V^T t
