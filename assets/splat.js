@@ -485,6 +485,7 @@
   addEventListener('pointerleave', () => { lastMove = 0; });
 
   const hash = x => { const s = Math.sin(x * 12.9898) * 43758.5453; return s - Math.floor(s); };
+  const holdHolo = new URLSearchParams(location.search).has('holo');   // for trying the look out
 
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
@@ -534,11 +535,16 @@
       // rolling band; reduced motion skips straight to the finished head
       const t = reduce ? 99 : (now - fadeFrom) / 1000, beat = Math.floor(t * 20), slip = Math.floor(t * 12);
       let flick = 1, glitch = 0;
-      if (t < 3.3) {
+      if (holdHolo && t >= 2.2) {                         // ?holo: it stays a hologram, with a softer flicker
+        if (!reduce) {                                    // and only the odd dropout and glitch
+          flick = hash(beat + 200) > 0.985 ? 0.35 : 0.86 + 0.14 * hash(beat);
+          if (hash(slip + 50) > 0.93) glitch = (4 + 7 * hash(slip + 90)) * px;
+        }
+      } else if (t < 3.3) {
         flick = (t > 0.55 && t < 0.62) || (t > 1.25 && t < 1.31) || (t > 2.25 && t < 2.3) ? 0.3 : 0.8 + 0.2 * hash(beat);
         if (t < 2.6 && hash(slip + 50) > 0.72) glitch = (5 + 9 * hash(slip + 90)) * px;
       }
-      gl.uniform1f(u('u_t'), t); gl.uniform1f(u('u_flick'), flick);
+      gl.uniform1f(u('u_t'), holdHolo ? Math.min(t, 2.2) : t); gl.uniform1f(u('u_flick'), flick);
       gl.uniform1f(u('u_glitch'), glitch); gl.uniform1f(u('u_gseed'), slip * 7);
       gl.uniform1f(u('u_scanPx'), px); gl.uniform1f(u('u_roll'), ((t * 0.55) % 1.4 - 0.2) * H);
       gl.uniform1i(u('u_sh'), 3); gl.uniform1i(u('u_shDeg'), shDeg); gl.uniform1f(u('u_shScale'), shScale);
