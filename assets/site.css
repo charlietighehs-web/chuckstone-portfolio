@@ -391,12 +391,12 @@
   /* ═══════════ Canvas: the weave of a bare patch of LVE, under every light page ═══════════ */
   /* a light-and-dark tile at 7%; the wall sits two levels brighter so the textured page averages the old plain wall */
   body:not(.dark-page) { --wall: #f6f5f1; }
-  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612262327) 0 0 / 480px 480px repeat, var(--wall); }
-  .bar { background: url(ui/canvas-texture.webp?v=202612262327) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
+  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612271221) 0 0 / 480px 480px repeat, var(--wall); }
+  .bar { background: url(ui/canvas-texture.webp?v=202612271221) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
   body.dark-page .bar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
-  .principles { background: url(ui/canvas-texture.webp?v=202612262327) 0 0 / 480px 480px repeat, var(--paper); }
-  .proto figure { background: url(ui/canvas-texture.webp?v=202612262327) 0 0 / 480px 480px repeat, #fff; }
-  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612262327) 0 0 / 480px 480px repeat, var(--surface); }
+  .principles { background: url(ui/canvas-texture.webp?v=202612271221) 0 0 / 480px 480px repeat, var(--paper); }
+  .proto figure { background: url(ui/canvas-texture.webp?v=202612271221) 0 0 / 480px 480px repeat, #fff; }
+  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612271221) 0 0 / 480px 480px repeat, var(--surface); }
   body:not(.dark-page) a.wordmark:hover { background: var(--ink); }
 
   /* ═══════════ Menu as one scene: head, links and canvas weave turn together with the cursor ═══════════ */
@@ -420,6 +420,7 @@
   :root {
     --ease-smooth: cubic-bezier(.22, .61, .36, 1);
     --ease-snappy: cubic-bezier(.2, .9, .1, 1);
+    --ease-glide: cubic-bezier(.45, .05, .15, 1);              /* the wordmark: eases off, long soft landing, no bounce */
     --ease-elastic: cubic-bezier(.34, 1.56, .64, 1);           /* fallback: one overshoot */
     --ease-spring: cubic-bezier(.34, 1.4, .64, 1);
   }
@@ -438,11 +439,12 @@
   @keyframes rv-fade { from { opacity: 0; } }
   @keyframes rv-rise { from { translate: 0 28px; scale: .965; } }
 
-  /* the page arrives: the bar drops into place; the physics title only fades (its letters are
+  /* the page arrives: the bar's links settle into place; the physics title only fades (its letters are
      measured where they sit, so it must not move) */
   .page-title .stage { animation: rv-fade .8s var(--ease-smooth) backwards; }
-  .bar .wrap { animation: rv-fade .6s var(--ease-smooth) .05s backwards, rv-drop .9s var(--ease-spring) .05s backwards; }
-  @keyframes rv-drop { from { translate: 0 -14px; } }
+  /* only the links: the wordmark has its own glide (below), and must not be pushed twice */
+  .bar .nav { animation: rv-fade .7s var(--ease-smooth) .05s backwards, rv-drop .9s var(--ease-smooth) .05s backwards; }
+  @keyframes rv-drop { from { translate: 0 -8px; } }
   @keyframes rv-pop { from { scale: .8; } }
 
   /* hovers: snappy lifts with an elastic settle; presses squash briefly */
@@ -453,9 +455,9 @@
   .btn:active, .nav a:active, .lb-x:active, .lb-prev:active, .lb-next:active { scale: .94; transition-duration: .15s, .15s, .15s, .45s, .08s; }
   .next-page a span:last-child { display: inline-block; transition: color .2s, translate .55s var(--ease-elastic); }
   .next-page a:hover span:last-child { translate: 10px 0; }
-  a.wordmark { transition: background .15s, color .15s, scale .45s var(--ease-elastic); }
-  a.wordmark:hover { scale: 1.04; }
-  a.wordmark:active { scale: .96; }
+  a.wordmark { transition: background .35s var(--ease-smooth), color .35s var(--ease-smooth), scale .6s var(--ease-glide); }
+  a.wordmark:hover { scale: 1.025; }
+  a.wordmark:active { scale: .985; }
   .hung { transition: transform .6s var(--ease-elastic), filter .35s var(--ease-smooth); }
   .portraits img, .views img { transition: transform .6s var(--ease-elastic); }
   .vg-cover img, .reel { transition: transform .6s var(--ease-elastic); }
@@ -471,14 +473,15 @@
   .wordmark { view-transition-name: wordmark; }
   ::view-transition-old(root) { animation: vt-out .28s var(--ease-snappy) both; }
   ::view-transition-new(root) { animation: vt-in .55s var(--ease-smooth) both; }
-  ::view-transition-group(wordmark) { animation-duration: .6s; animation-timing-function: var(--ease-spring); }
+  ::view-transition-group(wordmark) { animation-duration: .85s; animation-timing-function: var(--ease-glide); }
+  ::view-transition-old(wordmark), ::view-transition-new(wordmark) { animation-duration: .5s; animation-timing-function: ease-in-out; }
   @keyframes vt-out { to { opacity: 0; translate: 0 -10px; scale: .99; } }
   @keyframes vt-in { from { opacity: 0; translate: 0 18px; } }
 
   @media (prefers-reduced-motion: reduce) {
     @view-transition { navigation: none; }
     .reveal, .reveal.in { opacity: 1; animation: none; }
-    .page-title .stage, .bar .wrap, .lb[open], .lb[open] .lb-stage > * { animation: none; }
+    .page-title .stage, .bar .nav, .lb[open], .lb[open] .lb-stage > * { animation: none; }
     .btn:hover, .nav a:hover, .ig-handle:hover, .contact-list dd a:hover, .next-page a:hover span:last-child,
     a.wordmark:hover, .poster-btn:hover, button:hover > img, a:hover > img { translate: none; scale: none; }
   }
