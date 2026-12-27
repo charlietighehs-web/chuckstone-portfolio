@@ -190,7 +190,7 @@
     const held = new URLSearchParams(location.search).get('spin');       // ?spin=DEGREES stops it at an angle
     if (held !== null) spin = held * Math.PI / 180;
     addEventListener('pointerdown', e => {
-      if (e.button !== 0 || grab || e.target.closest('a, button, input, form, label, .wordmark')) return;
+      if (e.button !== 0 || grab || e.target.closest('a, button, dialog, .wordmark')) return;
       grab = { id: e.pointerId, x: e.clientX, at: performance.now(), v: 0 }; speed = 0;
       document.body.classList.add('turning'); getSelection()?.removeAllRanges();
       try { document.documentElement.setPointerCapture(e.pointerId); } catch {}
@@ -263,9 +263,11 @@
   };
 
   // ── the offer box: there is no server behind this site, so the offer is written as an email to send ──
-  const form = document.getElementById('offer');
+  const form = document.getElementById('offer-form'), box = document.getElementById('offer-box');
   if (form) {
     const email = form.elements.email, amount = form.elements.amount, note = form.querySelector('.offer-note');
+    document.querySelector('#offer button').addEventListener('click', () => { note.textContent = ''; box.showModal(); });
+    box.addEventListener('pointerdown', e => { if (e.target === box) box.close(); });      // a press outside the box closes it, as Esc does
     const value = () => +amount.value.replace(/[$,\s]/g, '');
     const money = v => v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 });
     const check = () => amount.setCustomValidity(/^\$?\s*\d[\d,]*(\.\d{1,2})?$/.test(amount.value.trim()) && value() > 0 ? '' : 'Enter an amount in US dollars, like 500.');
@@ -280,7 +282,6 @@
       link.href = `mailto:${to}?subject=${encodeURIComponent(`Offer on Sedona: ${sum}`)}&body=${encodeURIComponent(body)}`;
       link.click();
       note.innerHTML = `Press send in your email app to finish. Nothing opened? Write to <a href="mailto:${to}">${to}</a>.`;
-      form.classList.add('sent');
     });
   }
 })();

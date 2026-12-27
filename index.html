@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@800&family=EB+Garamond:wght@400;500&family=UnifrakturMaguntia&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=202612271846">
+<link rel="stylesheet" href="assets/site.css?v=202612271852">
 </head>
 <body class="menu-page">
 
@@ -33,22 +33,22 @@
   </p>
 
   <div class="head-stage" role="img" aria-label="Sedona, a painting by Chuck Stone, turning slowly. Drag left or right to turn it yourself.">
-    <canvas id="head" data-show="painting" data-texture="assets/ui/canvas-texture.webp?v=202612271846" data-points="assets/splat/sedona.points.gz?v=202612271846" data-splat="assets/splat/sedona.paint.gz?v=202612271846" data-splat-phone="assets/splat/sedona-phone.paint.gz?v=202612271846"></canvas>
-    <img class="fallback" src="assets/splat/sedona-still.webp?v=202612271846" alt="">
+    <canvas id="head" data-show="painting" data-texture="assets/ui/canvas-texture.webp?v=202612271852" data-points="assets/splat/sedona.points.gz?v=202612271852" data-splat="assets/splat/sedona.paint.gz?v=202612271852" data-splat-phone="assets/splat/sedona-phone.paint.gz?v=202612271852"></canvas>
+    <img class="fallback" src="assets/splat/sedona-still.webp?v=202612271852" alt="">
   </div>
 
-  <form class="offer" id="offer" data-to="charlietighehs@gmail.com" action="mailto:charlietighehs@gmail.com" method="post" enctype="text/plain">
-    <h2>Make an offer</h2>
-    <div class="offer-row">
-      <label class="offer-field"><span class="sr">Your email</span><input type="email" name="email" placeholder="Your email" autocomplete="email" required></label>
-      <label class="offer-field offer-usd"><span class="sr">Amount in US dollars</span><b aria-hidden="true">$</b><input type="text" name="amount" placeholder="Amount" inputmode="decimal" autocomplete="off" maxlength="12" required><i aria-hidden="true">USD</i></label>
+  <div class="offer" id="offer"><button class="btn solid" type="button" aria-haspopup="dialog" aria-controls="offer-box">Make an offer</button></div>
+  <dialog class="offer-box" id="offer-box" aria-label="Make an offer">
+    <form id="offer-form" data-to="charlietighehs@gmail.com" action="mailto:charlietighehs@gmail.com" method="post" enctype="text/plain">
+      <label class="offer-field offer-usd"><span class="sr">Amount in US dollars</span><b aria-hidden="true">$</b><input type="text" name="amount" placeholder="Amount" inputmode="decimal" autocomplete="off" maxlength="12" required autofocus><i aria-hidden="true">USD</i></label>
+      <label class="offer-field"><span class="sr">Your email</span><input type="email" name="email" placeholder="Email" autocomplete="email" required></label>
       <button class="btn solid" type="submit">Send offer</button>
-    </div>
-    <p class="offer-note" aria-live="polite">Opens an email to Chuck with your offer filled in.</p>
-  </form>
+      <p class="offer-note" aria-live="polite"></p>
+    </form>
+  </dialog>
 </main>
 
-<script src="assets/painting.js?v=202612271846"></script>
-<script src="assets/splat.js?v=202612271846"></script>
+<script src="assets/painting.js?v=202612271852"></script>
+<script src="assets/splat.js?v=202612271852"></script>
 </body>
 </html>
