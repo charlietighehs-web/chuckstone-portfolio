@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Inter+Tight:wght@800&family=EB+Garamond:wght@400;500&family=UnifrakturMaguntia&display=swap">
-<link rel="stylesheet" href="assets/site.css?v=202612271252">
+<link rel="stylesheet" href="assets/site.css?v=202612271846">
 </head>
 <body class="menu-page">
 
@@ -32,13 +32,23 @@
     <a href="https://chuckstone.bigcartel.com/" target="_blank" rel="noopener">Shop ↗</a>
   </p>
 
-  <div class="head-stage" aria-hidden="true">
-    <canvas id="head" data-texture="assets/ui/canvas-texture.webp?v=202612271252" data-splat="assets/splat/head.strokes?v=202612271252#zoom=1.3&amp;lift=0.34&amp;reach=0.65&amp;tilt=7 assets/splat/head.splat?v=202612271252#zoom=1.3&amp;lift=0.34&amp;reach=0.65 assets/splat/head-placeholder.splat?v=202612271252#zoom=1.3&amp;lift=0.34" data-splat-phone="assets/splat/head-phone.strokes?v=202612271252#zoom=1.3&amp;lift=0.34&amp;reach=0.65&amp;tilt=7 assets/splat/head-phone.splat?v=202612271252#zoom=1.3&amp;lift=0.34&amp;reach=0.65 assets/splat/head.splat?v=202612271252#zoom=1.3&amp;lift=0.34&amp;reach=0.65 assets/splat/head-placeholder.splat?v=202612271252#zoom=1.3&amp;lift=0.34"></canvas>
-    <img class="fallback" src="assets/photos/portrait-drawn-face.webp" alt="">
+  <div class="head-stage" role="img" aria-label="Sedona, a painting by Chuck Stone, turning slowly. Drag left or right to turn it yourself.">
+    <canvas id="head" data-show="painting" data-texture="assets/ui/canvas-texture.webp?v=202612271846" data-points="assets/splat/sedona.points.gz?v=202612271846" data-splat="assets/splat/sedona.paint.gz?v=202612271846" data-splat-phone="assets/splat/sedona-phone.paint.gz?v=202612271846"></canvas>
+    <img class="fallback" src="assets/splat/sedona-still.webp?v=202612271846" alt="">
   </div>
+
+  <form class="offer" id="offer" data-to="charlietighehs@gmail.com" action="mailto:charlietighehs@gmail.com" method="post" enctype="text/plain">
+    <h2>Make an offer</h2>
+    <div class="offer-row">
+      <label class="offer-field"><span class="sr">Your email</span><input type="email" name="email" placeholder="Your email" autocomplete="email" required></label>
+      <label class="offer-field offer-usd"><span class="sr">Amount in US dollars</span><b aria-hidden="true">$</b><input type="text" name="amount" placeholder="Amount" inputmode="decimal" autocomplete="off" maxlength="12" required><i aria-hidden="true">USD</i></label>
+      <button class="btn solid" type="submit">Send offer</button>
+    </div>
+    <p class="offer-note" aria-live="polite">Opens an email to Chuck with your offer filled in.</p>
+  </form>
 </main>
 
-<script src="assets/strokes.js?v=202612271252"></script>
-<script src="assets/splat.js?v=202612271252"></script>
+<script src="assets/painting.js?v=202612271846"></script>
+<script src="assets/splat.js?v=202612271846"></script>
 </body>
 </html>

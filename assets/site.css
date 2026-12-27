@@ -391,12 +391,12 @@
   /* ═══════════ Canvas: the weave of a bare patch of LVE, under every light page ═══════════ */
   /* a light-and-dark tile at 7%; the wall sits two levels brighter so the textured page averages the old plain wall */
   body:not(.dark-page) { --wall: #f6f5f1; }
-  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612271252) 0 0 / 480px 480px repeat, var(--wall); }
-  .bar { background: url(ui/canvas-texture.webp?v=202612271252) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
+  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202612271846) 0 0 / 480px 480px repeat, var(--wall); }
+  .bar { background: url(ui/canvas-texture.webp?v=202612271846) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
   body.dark-page .bar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
-  .principles { background: url(ui/canvas-texture.webp?v=202612271252) 0 0 / 480px 480px repeat, var(--paper); }
-  .proto figure { background: url(ui/canvas-texture.webp?v=202612271252) 0 0 / 480px 480px repeat, #fff; }
-  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612271252) 0 0 / 480px 480px repeat, var(--surface); }
+  .principles { background: url(ui/canvas-texture.webp?v=202612271846) 0 0 / 480px 480px repeat, var(--paper); }
+  .proto figure { background: url(ui/canvas-texture.webp?v=202612271846) 0 0 / 480px 480px repeat, #fff; }
+  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202612271846) 0 0 / 480px 480px repeat, var(--surface); }
   body:not(.dark-page) a.wordmark:hover { background: var(--ink); }
 
   /* ═══════════ Menu as one scene: head, links and canvas weave turn together with the cursor ═══════════ */
@@ -412,6 +412,35 @@
   .scene-live .menu-links a, .scene-live .menu-more { position: absolute; left: 0; top: 0; white-space: nowrap; pointer-events: auto; will-change: transform; }
   .scene-live .menu-more { flex-wrap: nowrap; }
   @media (max-width: 640px) { .scene-live .menu-more { gap: 8px 14px; font-size: 11px; letter-spacing: 0.1em; } }
+
+  /* ═══════════ The painting on the menu page, and the offer box under it ═══════════ */
+  .turning, .turning * { user-select: none; -webkit-user-select: none; }
+  .menu-page.scene-live:has(.offer) { touch-action: pan-y; }
+  .menu-page.scene-live:has(.offer) .menu-links a, .menu-page.scene-live:has(.offer) .menu-more a { -webkit-user-drag: none; }
+  .offer { position: relative; z-index: 3; width: min(100%, 560px); margin: 20px auto 28px; text-align: left; }
+  .scene-live .offer { position: absolute; left: 50%; bottom: clamp(14px, 2.6vh, 28px); width: min(100% - 32px, 560px); margin: 0; transform: translateX(-50%); }
+  .offer h2 { font-size: 15px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2; margin: 0 0 8px; }
+  .offer-row { display: grid; grid-template-columns: 1fr 172px auto; border: 1.5px solid var(--ink); background: var(--surface); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08); }
+  .offer-field { display: flex; align-items: center; min-width: 0; font-family: var(--font); font-size: 16px; }
+  .offer-field + .offer-field { border-left: 1.5px solid var(--ink); }
+  .offer input { flex: 1; min-width: 0; width: 100%; height: 44px; padding: 0 12px; border: 0; border-radius: 0; background: none; color: var(--ink); font: inherit; appearance: none; }
+  .offer input::placeholder { color: var(--muted); opacity: 1; }
+  .offer-field:focus-within { box-shadow: inset 0 -3px 0 var(--blue); }
+  .offer input:focus-visible { outline: none; }
+  .offer-usd b { padding-left: 12px; font-weight: 500; } .offer-usd input { padding: 0 6px; }
+  .offer-usd i { padding-right: 12px; font-style: normal; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--muted); }
+  .offer .btn { border: 0; border-left: 1.5px solid var(--ink); height: 44px; padding: 0 18px; white-space: nowrap; }
+  .offer .btn:hover, .offer .btn:active { translate: none; scale: none; }
+  .offer .btn.solid:hover { background: var(--blue); color: #fff; }
+  .offer-note { margin: 7px 0 0; font-size: 12.5px; line-height: 1.4; color: var(--muted); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (max-width: 560px) {
+    .offer-row { grid-template-columns: 1fr auto; }
+    .offer-field:first-child { grid-column: 1 / -1; border-bottom: 1.5px solid var(--ink); }
+    .offer-field + .offer-field { border-left: 0; }
+  }
+  @media (max-height: 560px) { .scene-live .offer h2, .scene-live .offer-note { display: none; } .scene-live .offer.sent .offer-note { display: block; } }
+  .head-stage.no-splat:has(+ .offer) .fallback { filter: none; width: auto; height: auto; max-width: 84%; max-height: 92%; bottom: 4%; }
 
   /* the cursor everywhere: a plain orange square, centred on the pointer, the same over links and handles */
   *, *::before, *::after { cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' shape-rendering='crispEdges'%3E%3Crect width='12' height='12' fill='%23ff5a1f'/%3E%3C/svg%3E") 6 6, auto !important; }

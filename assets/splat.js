@@ -7,6 +7,7 @@
 // data-zoom (bigger number = bigger head), data-lift (move the head up or down, in head heights).
 // A file in the list can carry its own, which win when that file is the one loaded:
 //   assets/splat/head.splat#zoom=0.8&lift=0.1&rotate=0,10,0
+// With data-show="painting" the scene holds the Sedona painting instead (painting.js), above the offer box.
 (() => {
   const canvas = document.getElementById('head');
   if (!canvas) return;
@@ -403,9 +404,15 @@
     for (const k of ['zoom', 'lift', 'reach']) if (opts.has(k) && !canvas.dataset[k]) canvas.dataset[k] = opts.get(k);
   }
 
+  const showPainting = canvas.dataset.show === 'painting', offer = document.getElementById('offer');
   // where the head sits: low and centred, its chin just above the bottom of the screen
   function layout() {
     const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight, tall = W / H < 0.9;
+    if (showPainting) {                                  // between the links and the offer box, as big as fits
+      const top = H * (tall ? 0.44 : 0.3), end = offer ? offer.offsetTop - (tall ? 14 : 22) : H * 0.9;
+      const unit = Math.max(40, Math.min((end - top) / (tall ? 2.05 : 1.95), W * (tall ? 0.8 : 0.37) / 1.95)), dist = 4.2;   // css px per unit; it is 1.93 x 1.6 units
+      return { W, H, tall, f: unit * dist, cx: W / 2, cy: (top + end) / 2, lift: 0, dist, unit };
+    }
     const Hs = tall ? Math.min(0.44 * H, 0.86 * W) : Math.min(0.6 * H, 0.9 * W);
     const zoom = +canvas.dataset.zoom || 1, lift = +canvas.dataset.lift || 0;
     const f = (Hs / 2) / Math.tan(FOV / 2), dist = (1.08 / Math.tan(FOV / 2)) / zoom;
@@ -476,7 +483,7 @@
   let painted = null, paintFrom = 0, shownAt = 0;      // the painted head, and when it starts to paint itself
   let visible = true, running = false, ready = false, dead = false, shown = false, fadeFrom = 0, L = layout();
   addEventListener('pointermove', e => {
-    if (e.pointerType === 'touch') return;
+    if (e.pointerType === 'touch' || document.body.classList.contains('turning')) return;   // while the painting is held, the room keeps still
     const eyeY = L.cy + L.f * (L.lift - 0.35) / L.dist;              // about where the eyes are
     const mx = Math.max(-1, Math.min(1, (e.clientX - L.cx) / (L.W / 2)));
     const my = Math.max(-1, Math.min(1, (e.clientY - eyeY) / (L.H / 2)));
@@ -491,14 +498,14 @@
   const holdPaint = query.get('paint');               // and the painting stopped at a moment, e.g. ?paint=0.8
 
   function size() {
-    const d = Math.min(devicePixelRatio || 1, 2);
+    const d = Math.min(Math.max(devicePixelRatio || 1, showPainting ? 1.5 : 1), 2) * (painted?.res || 1);
     const w = Math.round(canvas.clientWidth * d), h = Math.round(canvas.clientHeight * d);
     if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
   }
 
   function frame(now) {
     if (!visible || dead) { running = false; return; }
-    if (!reduce && now - lastMove > 3500) {           // idle: a slow look around
+    if (!reduce && now - lastMove > 3500 && !document.body.classList.contains('turning')) {           // idle: a slow look around
       const reach = +canvas.dataset.reach || 1;
       tYaw = Math.sin(now / 2400) * 0.22 * reach; tPitch = Math.sin(now / 3700) * 0.05 * reach;
     }
@@ -530,7 +537,9 @@
     if (painted) {
       // hold the brush until the canvas has faded in, so the first strokes are seen
       if (!paintFrom && shown && now - shownAt > 500) paintFrom = now;
-      const t = reduce ? 99 : holdPaint !== null ? +holdPaint : paintFrom ? (now - paintFrom) / 1000 : -1;
+      if (showPainting && holdPaint?.includes(',')) painted.hold = +holdPaint.split(',')[1];
+      const t = reduce ? 99 : holdPaint !== null ? parseFloat(holdPaint) : paintFrom ? (now - paintFrom) / 1000 : -1;
+      if (showPainting) painted.perPx = 0.95 / L.unit;        // the near face follows the pointer
       canvas.dataset.detail = painted.draw(view, { W, H, f, cx, cy }, yaw, pitch, dt, t, now).toFixed(2);
       canvas.dataset.painted = t >= painted.END ? 1 : 0;
     } else if (ready) {
@@ -575,6 +584,19 @@
 
   // ── load the first file that exists ──
   (async () => {
+    if (showPainting) {
+      const light = matchMedia('(max-width: 760px), (pointer: coarse)').matches;
+      try {
+        painted = await window.PaintingSplat(gl, { points: canvas.dataset.points, splats: (light && canvas.dataset.splatPhone) || canvas.dataset.splat, still: reduce });
+        canvas.dataset.loaded = 'painting'; ready = true; window.__painting = painted;
+        start();
+      } catch (err) {
+        dead = true; stage?.classList.remove('ready');
+        for (const it of items) it.el.style.transform = '';
+        fail(err);
+      }
+      return;
+    }
     const urls = fileList.split(/\s+/).filter(Boolean);
     for (const entry of urls) {
       const [url, frag] = entry.split('#');
