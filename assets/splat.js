@@ -1,7 +1,7 @@
-// Gaussian splat head for the menu page.
+// The head on the menu page, and the scene that turns with the cursor.
 //
-// Loads the first file that exists from the canvas's data-splat list (.splat or a 3D Gaussian
-// Splatting .ply), renders it with WebGL2, and turns the head toward the cursor.
+// Loads the first file that exists from the canvas's data-splat list (.strokes: the painted head,
+// drawn by strokes.js; or a scan as .splat or a 3D Gaussian Splatting .ply), renders it with WebGL2, and turns the head toward the cursor.
 // To use a real scan, put it at assets/splat/head.ply (or head.splat): it is tried first.
 // Optional tuning on the canvas: data-rotate="x y z" (degrees, to fix a scan's orientation),
 // data-zoom (bigger number = bigger head), data-lift (move the head up or down, in head heights).
@@ -473,6 +473,7 @@
 
   // ── the cursor turns the scene ──
   let lastFrame = 0, yaw = 0, pitch = 0, tYaw = 0, tPitch = 0, lastMove = 0, sortedYaw = 1e9, sortedPitch = 1e9;
+  let painted = null, paintFrom = 0, shownAt = 0;      // the painted head, and when it starts to paint itself
   let visible = true, running = false, ready = false, dead = false, shown = false, fadeFrom = 0, L = layout();
   addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;
@@ -485,7 +486,9 @@
   addEventListener('pointerleave', () => { lastMove = 0; });
 
   const hash = x => { const s = Math.sin(x * 12.9898) * 43758.5453; return s - Math.floor(s); };
-  const holdHolo = new URLSearchParams(location.search).has('holo');   // for trying the look out
+  const query = new URLSearchParams(location.search);
+  const holdHolo = query.has('holo');                 // for trying a look out: the scanned head as a hologram
+  const holdPaint = query.get('paint');               // and the painting stopped at a moment, e.g. ?paint=0.8
 
   function size() {
     const d = Math.min(devicePixelRatio || 1, 2);
@@ -524,7 +527,13 @@
       gl.drawElements(gl.TRIANGLES, bgCount, gl.UNSIGNED_SHORT, 0);
     }
 
-    if (ready) {
+    if (painted) {
+      // hold the brush until the canvas has faded in, so the first strokes are seen
+      if (!paintFrom && shown && now - shownAt > 500) paintFrom = now;
+      const t = reduce ? 99 : holdPaint !== null ? +holdPaint : paintFrom ? (now - paintFrom) / 1000 : -1;
+      canvas.dataset.detail = painted.draw(view, { W, H, f, cx, cy }, yaw, pitch, dt, t, now).toFixed(2);
+      canvas.dataset.painted = t >= painted.END ? 1 : 0;
+    } else if (ready) {
       if (Math.abs(yaw - sortedYaw) + Math.abs(pitch - sortedPitch) > 0.012) { sort(view); sortedYaw = yaw; sortedPitch = pitch; }
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
       gl.useProgram(prog);
@@ -556,7 +565,7 @@
     }
 
     placeItems(view, L);
-    if (!shown && texDone) { shown = true; stage?.classList.add('ready'); }
+    if (!shown && texDone) { shown = true; shownAt = now; stage?.classList.add('ready'); }
     requestAnimationFrame(frame);
   }
   function start() { if (visible && !running && !dead) { running = true; requestAnimationFrame(frame); } }
@@ -569,6 +578,8 @@
     const urls = fileList.split(/\s+/).filter(Boolean);
     for (const entry of urls) {
       const [url, frag] = entry.split('#');
+      const strokes = /\.strokes(\?|$)/i.test(url);
+      if (strokes && (holdHolo || !window.StrokeHead)) continue;
       let res;
       try { res = await fetch(url); } catch { continue; }
       if (!res.ok) continue;
@@ -576,6 +587,12 @@
         const opts = new URLSearchParams(frag || '');
         for (const k of ['zoom', 'lift', 'rotate', 'reach']) if (opts.has(k)) canvas.dataset[k] = opts.get(k);
         const buf = await res.arrayBuffer();
+        if (strokes) {
+          painted = await window.StrokeHead(gl, buf, { tilt: +opts.get('tilt') || 0, light: matchMedia('(max-width: 760px), (pointer: coarse)').matches });
+          canvas.dataset.loaded = url; ready = true;
+          start();
+          return;
+        }
         const s = /\.ply(\?|$)/i.test(url) ? readPly(buf) : readSplat(buf);
         if (!s.n) continue;
         normalise(s);
