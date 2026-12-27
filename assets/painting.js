@@ -1,14 +1,14 @@
 // The Sedona painting on the menu page: a trained Gaussian splat that turns slowly, and by hand.
 //
 // window.PaintingSplat(gl, { points, splats, still }) loads two files made by Sedona/scripts/web.py:
-//   *.points.gz  a thinned RealityScan point cloud; it arrives first and flies together into the painting
+//   *.points.gz  a thinned RealityScan point cloud; it arrives first and fades in, already in place
 //   *.paint.gz   the splats, which take over from the particles when they are ready
 // and returns { draw, res, END }, drawn by splat.js like the painted head. Each splat carries which side of
 // the canvas it can be seen from, so the far side is neither sorted nor drawn.
 (() => {
   const TURN = 2 * Math.PI / 26;                       // one slow turn every 26 seconds
   const IDLE = 3000;                                    // ms without the mouse before it starts to turn
-  const GATHER = 2.7, REVEAL = 1.25;                    // seconds: particles fly in; splats take over
+  const GATHER = 0.95, REVEAL = 1.25;                    // seconds: particles fade in on the canvas; the sheen turns them into the painting
 
   const COMMON = `#version 300 es
   precision highp float; precision highp int; precision highp sampler2D;
@@ -48,21 +48,16 @@
   precision highp float; in vec4 v_color; in vec2 v_pos; out vec4 o;
   void main() { float A = -dot(v_pos, v_pos); if (A < -4.0) discard; float B = exp(A) * v_color.a; o = vec4(v_color.rgb * B, B); }`;
 
-  // each particle leaves its own spot in a wide, slowly turning cloud, curls inward, and settles on the canvas
+  // the point cloud, resting on the canvas and faintly alive, until the sheen passes over it
   const DOT_VS = COMMON + `
   uniform float u_t; uniform float u_px; uniform float u_still;
   in vec3 a_pos; in vec3 a_rgb; out vec3 v_rgb; out float v_a;
   void main() {
     uint id = uint(gl_VertexID) * 3u + 1u; float h1 = hash(id), h2 = hash(id + 1u), h3 = hash(id + 2u);
-    float begin = 0.1 + 0.75 * h1 + 0.3 * (a_pos.x + 1.0) * 0.5, k = clamp((u_t - begin) / 1.55, 0.0, 1.0);
-    float e = 1.0 - pow(1.0 - k, 4.0), off = 1.0 - e;
-    float th = 6.2831853 * h2 + u_t * 0.35, up = (h3 - 0.5) * 2.0, R = 1.5 + 1.5 * h1;
-    vec3 far = vec3(cos(th) * R, up * 1.5, sin(th) * R * 0.8);
-    float c = cos(off * 2.4), s = sin(off * 2.4);
-    vec3 p = mix(a_pos, far, off); p.xz = mat2(c, -s, s, c) * p.xz;
-    p += (1.0 - u_still) * e * 0.0035 * sin(u_t * vec3(2.1, 1.7, 2.6) + 40.0 * vec3(h1, h2, h3));   // alive while it waits
+    vec3 p = a_pos;
+    p += (1.0 - u_still) * 0.0035 * sin(u_t * vec3(2.1, 1.7, 2.6) + 40.0 * vec3(h1, h2, h3));   // alive while it waits
     vec4 cam = u_view * vec4(p, 1.0);
-    float gone = wash(a_pos, h2), size = u_px * mix(1.5, 2.5, e) * (0.75 + 0.5 * h3) * (1.0 - smoothstep(0.35, 1.0, gone));
+    float gone = wash(a_pos, h2), size = u_px * 2.5 * (0.75 + 0.5 * h3) * (1.0 - smoothstep(0.35, 1.0, gone));
     v_a = smoothstep(0.0, 0.5, u_t - 0.45 * h2);
     if (cam.z < 0.1 || size < 0.15 || v_a <= 0.0) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); gl_PointSize = 1.0; return; }
     vec2 q = u_focal * cam.xy / cam.z + u_center;

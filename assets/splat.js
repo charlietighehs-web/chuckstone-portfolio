@@ -410,7 +410,7 @@
     const W = canvas.clientWidth || innerWidth, H = canvas.clientHeight || innerHeight, tall = W / H < 0.9;
     if (showPainting) {                                  // between the links and the offer box, as big as fits
       const top = H * (tall ? 0.44 : 0.3), end = offer ? offer.offsetTop - (tall ? 14 : 22) : H * 0.9;
-      const unit = Math.max(40, Math.min((end - top) / (tall ? 2.05 : 1.95), W * (tall ? 0.8 : 0.37) / 1.95)), dist = 4.2;   // css px per unit; it is 1.93 x 1.6 units
+      const unit = Math.max(40, Math.min((end - top) / (tall ? 2.05 : 1.95), W * (tall ? 0.8 : 0.345) / 1.95)), dist = 4.2;   // css px per unit; it is 1.93 x 1.6 units
       return { W, H, tall, f: unit * dist, cx: W / 2, cy: (top + end) / 2, lift: 0, dist, unit };
     }
     const Hs = tall ? Math.min(0.44 * H, 0.86 * W) : Math.min(0.6 * H, 0.9 * W);
