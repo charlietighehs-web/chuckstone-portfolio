@@ -391,12 +391,12 @@
   /* ═══════════ Canvas: the weave of a bare patch of LVE, under every light page ═══════════ */
   /* a light-and-dark tile at 7%; the wall sits two levels brighter so the textured page averages the old plain wall */
   body:not(.dark-page) { --wall: #f6f5f1; }
-  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202701011203) 0 0 / 480px 480px repeat, var(--wall); }
-  .bar { background: url(ui/canvas-texture.webp?v=202701011203) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
+  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, var(--wall); }
+  .bar { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
   body.dark-page .bar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
-  .principles { background: url(ui/canvas-texture.webp?v=202701011203) 0 0 / 480px 480px repeat, var(--paper); }
-  .proto figure { background: url(ui/canvas-texture.webp?v=202701011203) 0 0 / 480px 480px repeat, #fff; }
-  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202701011203) 0 0 / 480px 480px repeat, var(--surface); }
+  .principles { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, var(--paper); }
+  .proto figure { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, #fff; }
+  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, var(--surface); }
   body:not(.dark-page) a.wordmark:hover { background: var(--ink); }
 
   /* ═══════════ Menu as one scene: head, links and canvas weave turn together with the cursor ═══════════ */
@@ -511,6 +511,13 @@
     .page-title .stage, .bar .nav, .lb[open], .lb[open] .lb-stage > * { animation: none; }
     .btn:hover, .nav a:hover, .ig-handle:hover, .contact-list dd a:hover, .next-page a:hover span:last-child,
     a.wordmark:hover, .poster-btn:hover, button:hover > img, a:hover > img { translate: none; scale: none; }
+  }
+
+  /* phones: a small painting keeps its size but reserves room for its label, so the page never runs wider than the screen */
+  @media (max-width: 640px) {
+    .piece { width: max(var(--w) * var(--in), 132px); }
+    .piece .label { width: 100%; }
+    .piece button { width: min(var(--w) * var(--in), 100%); }
   }
 
   /* mixed sizes on one line share a baseline instead of being centred on each other */
