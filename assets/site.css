@@ -391,12 +391,12 @@
   /* ═══════════ Canvas: the weave of a bare patch of LVE, under every light page ═══════════ */
   /* a light-and-dark tile at 7%; the wall sits two levels brighter so the textured page averages the old plain wall */
   body:not(.dark-page) { --wall: #f6f5f1; }
-  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, var(--wall); }
-  .bar { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
+  body:not(.dark-page) { background: url(ui/canvas-texture.webp?v=202701011301) 0 0 / 480px 480px repeat, var(--wall); }
+  .bar { background: url(ui/canvas-texture.webp?v=202701011301) 0 0 / 480px 480px repeat, color-mix(in srgb, var(--wall) 92%, transparent); }
   body.dark-page .bar { background: color-mix(in srgb, var(--wall) 88%, transparent); }
-  .principles { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, var(--paper); }
-  .proto figure { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, #fff; }
-  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202701011258) 0 0 / 480px 480px repeat, var(--surface); }
+  .principles { background: url(ui/canvas-texture.webp?v=202701011301) 0 0 / 480px 480px repeat, var(--paper); }
+  .proto figure { background: url(ui/canvas-texture.webp?v=202701011301) 0 0 / 480px 480px repeat, #fff; }
+  body:not(.dark-page) .wordmark { background: url(ui/canvas-texture.webp?v=202701011301) 0 0 / 480px 480px repeat, var(--surface); }
   body:not(.dark-page) a.wordmark:hover { background: var(--ink); }
 
   /* ═══════════ Menu as one scene: head, links and canvas weave turn together with the cursor ═══════════ */
@@ -512,6 +512,18 @@
     .btn:hover, .nav a:hover, .ig-handle:hover, .contact-list dd a:hover, .next-page a:hover span:last-child,
     a.wordmark:hover, .poster-btn:hover, button:hover > img, a:hover > img { translate: none; scale: none; }
   }
+
+  /* the manifesto as text, folded away under its buttons */
+  .manifesto-text { margin-top: 28px; border-top: 1px solid var(--line, rgba(0,0,0,.14)); border-bottom: 1px solid var(--line, rgba(0,0,0,.14)); }
+  .manifesto-text summary { display: flex; justify-content: space-between; align-items: baseline; padding: 16px 0; cursor: pointer; list-style: none; font-weight: 600; color: var(--ink); }
+  .manifesto-text summary::-webkit-details-marker { display: none; }
+  .manifesto-text summary::after { content: "+"; font-size: 22px; line-height: 1; }
+  .manifesto-text[open] summary::after { content: "–"; }
+  .mf { padding: 4px 0 28px; }
+  .mf h4 { margin-top: 36px; color: var(--ink); }
+  .mf blockquote { margin: 26px 0; padding-left: 20px; border-left: 2px solid var(--ink); font-style: italic; }
+  .vg-body .mf .mf-qa { margin-top: 6px; color: var(--ink); font-size: 21px; line-height: 1.45; }
+  .mf-qa span { display: block; margin-top: 8px; font-size: 13.5px; color: var(--muted); }
 
   /* phones: a small painting keeps its size but reserves room for its label, so the page never runs wider than the screen */
   @media (max-width: 640px) {

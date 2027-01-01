@@ -8,7 +8,7 @@
   // the lightbox look after themselves
   const SEL = [
     'main h2', 'main h3', 'main h4', 'main p', 'main figure', 'main blockquote', 'main ul', 'main ol', 'main dl',
-    'main img', 'main video', 'main .btn', 'main .piece', 'main .reel', 'main .poster-btn', 'main .tags',
+    'main details', 'main img', 'main video', 'main .btn', 'main .piece', 'main .reel', 'main .poster-btn', 'main .tags',
     'main .cap', 'main .caps', 'main .ig-id', 'main .kinds', 'main .principles', 'main .pano', 'main .next-page a',
     'footer .wrap > *',
   ].join(', ');
